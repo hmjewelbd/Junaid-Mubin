@@ -10,6 +10,20 @@ enum class BottomTab(val route: String, val labelBn: String) {
     PROFILE("profile", "প্রোফাইল")
 }
 
+enum class RetroGame(
+    val id: String,
+    val titleBn: String,
+    val titleEn: String,
+    val subtitleBn: String,
+    val emoji: String
+) {
+    DINO("dino", "ডাইনো রান", "Dino Runner", "ক্রোম অফলাইন রানিং গেম — লাফিয়ে কাঁটাগাছ পেরিয়ে যাও!", "🦖"),
+    SNAKE("snake", "ক্লাসিক স্নেক", "Nokia Snake", "নোকিয়া স্টাইল স্নেক — আপেল খেয়ে লম্বা হও!", "🐍"),
+    BREAKOUT("breakout", "ব্রিক ব্রেকার", "Brick Breaker", "প্যাডেল ঘুরিয়ে বল দিয়ে সব রঙিন ইট ভাঙো!", "🧱"),
+    FLAPPY("flappy", "ফ্ল্যাপি স্টার", "Flappy Star", "ট্যাপ করে উড়ে চলো অসীম পাইপের ফাঁকে!", "🐤"),
+    GAME_2048("g2048", "ম্যাজিক ২০৪৮", "Classic 2048", "সুয়াইপ করে একসাথে মিলিয়ে বড় সংখ্যা বানাও!", "🔢")
+}
+
 sealed interface AppScreen {
     data object Splash : AppScreen
     data class MainTabs(val selectedTab: BottomTab = BottomTab.HOME) : AppScreen
@@ -25,4 +39,7 @@ sealed interface AppScreen {
     data object IslamicDuas : AppScreen
     data object IslamicAdab : AppScreen
     data object ParentsDashboard : AppScreen
+    data object ParentChecklist : AppScreen
+    data object ParentsGamesHub : AppScreen
+    data class RetroGamePlay(val game: RetroGame) : AppScreen
 }

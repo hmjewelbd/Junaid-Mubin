@@ -6,7 +6,9 @@ import com.example.data.content.IslamicContent
 import com.example.data.content.KnowledgeContent
 import com.example.data.content.QuizGenerator
 import com.example.data.local.AppColorTheme
+import com.example.data.local.DefaultParentChecklist
 import com.example.data.model.QuizTopic
+import com.example.ui.navigation.RetroGame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -87,5 +89,15 @@ class AgeRoutineEngineTest {
         assertTrue("Expected 24+ duas", IslamicContent.dailyDuas.size >= 24)
         assertTrue("Expected 24+ adab items", IslamicContent.islamicAdabList.size >= 24)
         assertTrue("Expected 5 color themes", AppColorTheme.entries.size >= 5)
+    }
+
+    @Test
+    fun checklistAndGamesAreConfigured() {
+        assertEquals(10, DefaultParentChecklist.items.size)
+        assertEquals(3, DefaultParentChecklist.categories.size)
+        assertEquals(4, DefaultParentChecklist.items.count { it.categoryBn == DefaultParentChecklist.CAT_DAILY })
+        assertEquals(3, DefaultParentChecklist.items.count { it.categoryBn == DefaultParentChecklist.CAT_EXAM })
+        assertEquals(3, DefaultParentChecklist.items.count { it.categoryBn == DefaultParentChecklist.CAT_SAFETY })
+        assertEquals(5, RetroGame.entries.size)
     }
 }

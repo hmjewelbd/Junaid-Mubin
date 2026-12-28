@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "learned_items")
 data class LearnedItemEntity(
-    @PrimaryKey val itemKey: String, // e.g. "bangla:অ", "dua:eat_before"
+    @PrimaryKey val itemKey: String,
     val subject: String,
     val learnedAt: Long = System.currentTimeMillis()
 )
@@ -23,7 +23,7 @@ data class QuizResultEntity(
 
 @Entity(tableName = "routine_completions")
 data class RoutineCompletionEntity(
-    @PrimaryKey val taskDateKey: String, // e.g. "2026-12-28:morning_dua"
+    @PrimaryKey val taskDateKey: String,
     val dateKey: String,
     val taskId: String,
     val starReward: Int,
@@ -38,4 +38,21 @@ data class StarEventEntity(
     val stars: Int,
     val dateKey: String,
     val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "parent_checklist_items")
+data class ParentChecklistItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val titleBn: String,
+    val categoryBn: String,
+    val isCustom: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "parent_checklist_checks")
+data class ParentChecklistCheckEntity(
+    @PrimaryKey val itemDateKey: String, // e.g. "2026-12-28:3"
+    val dateKey: String,
+    val itemId: Int,
+    val checkedAt: Long = System.currentTimeMillis()
 )

@@ -185,14 +185,14 @@ fun SplashScreen(
                             blurRadius = 10f
                         )
                     ),
-                    color = CoralRedDeep
+                    color = if (extras.isDark) Color(0xFFFF8F96) else CoralRedDeep
                 )
                 Text(
                     text = "Junaid Mubin",
                     fontFamily = FredokaFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
-                    color = SkyBlue,
+                    color = if (extras.isDark) Color(0xFF7DD3FC) else SkyBlue,
                     letterSpacing = 1.sp
                 )
 

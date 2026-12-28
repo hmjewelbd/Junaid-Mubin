@@ -48,6 +48,31 @@ interface ProgressDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertStarEvent(event: StarEventEntity)
 
+    // Parent Pocket Checklist
+    @Query("SELECT * FROM parent_checklist_items ORDER BY isCustom ASC, id ASC")
+    fun observeChecklistItems(): Flow<List<ParentChecklistItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM parent_checklist_items")
+    suspend fun countChecklistItems(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertChecklistItem(item: ParentChecklistItemEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertChecklistItems(items: List<ParentChecklistItemEntity>)
+
+    @Query("DELETE FROM parent_checklist_items WHERE id = :id")
+    suspend fun deleteChecklistItem(id: Int)
+
+    @Query("SELECT * FROM parent_checklist_checks WHERE dateKey = :dateKey")
+    fun observeChecklistChecksForDate(dateKey: String): Flow<List<ParentChecklistCheckEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertChecklistCheck(check: ParentChecklistCheckEntity)
+
+    @Query("DELETE FROM parent_checklist_checks WHERE itemDateKey = :itemDateKey")
+    suspend fun deleteChecklistCheck(itemDateKey: String)
+
     @Query("DELETE FROM learned_items")
     suspend fun clearLearnedItems()
 

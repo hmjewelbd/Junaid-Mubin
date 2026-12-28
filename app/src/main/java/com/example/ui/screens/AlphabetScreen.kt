@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -60,6 +62,7 @@ import com.example.ui.theme.CoralRed
 import com.example.ui.theme.CoralRedDeep
 import com.example.ui.theme.CoralRedSoft
 import com.example.ui.theme.FredokaFontFamily
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.MintEmeraldSoft
@@ -86,6 +89,11 @@ fun BanglaAlphabetScreen(
     val current = list[selectedIdx.coerceIn(0, list.lastIndex)]
     val isLearned = learnedKeys.contains("bangla:${current.id}")
 
+    val extras = LocalKidsThemeExtras.current
+    val coralText = if (extras.isDark) Color(0xFFFF8F96) else CoralRedDeep
+    val doneBg = if (extras.isDark) Color(0xFF0D3E2E) else MintEmeraldSoft
+    val doneFg = if (extras.isDark) Color(0xFF6EE7B7) else MintEmeraldDeep
+
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "বাংলা বর্ণমালা",
@@ -94,7 +102,7 @@ fun BanglaAlphabetScreen(
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = CoralRed
+            accentColor = coralText
         )
 
         Row(
@@ -127,14 +135,26 @@ fun BanglaAlphabetScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Big Hero Letter Card
+        // Big Hero Letter Card (supports swipe left/right)
         AnimatedContent(
             targetState = current,
             transitionSpec = {
                 (fadeIn(tween(260)) + scaleIn(initialScale = 0.9f)) togetherWith fadeOut(tween(180))
             },
             label = "bn_letter_card",
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .pointerInput(list.size, selectedIdx) {
+                    var dragSum = 0f
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (dragSum < -70f && selectedIdx < list.lastIndex) selectedIdx++
+                            else if (dragSum > 70f && selectedIdx > 0) selectedIdx--
+                            dragSum = 0f
+                        },
+                        onHorizontalDrag = { _, dragAmount -> dragSum += dragAmount }
+                    )
+                }
         ) { item ->
             Surface(
                 shape = RoundedCornerShape(32.dp),
@@ -160,7 +180,7 @@ fun BanglaAlphabetScreen(
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 84.sp,
                             lineHeight = 92.sp,
-                            color = CoralRedDeep,
+                            color = coralText,
                             modifier = Modifier.padding(start = 10.dp)
                         )
                         Surface(
@@ -185,7 +205,7 @@ fun BanglaAlphabetScreen(
                     Text(
                         text = item.sentence,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = CoralRedDeep,
+                        color = coralText,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(14.dp))
@@ -233,7 +253,7 @@ fun BanglaAlphabetScreen(
             onNext = { if (selectedIdx < list.lastIndex) selectedIdx++ },
             canPrev = selectedIdx > 0,
             canNext = selectedIdx < list.lastIndex,
-            accent = CoralRed
+            accent = coralText
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -255,10 +275,14 @@ fun BanglaAlphabetScreen(
                     },
                     color = when {
                         selected -> CoralRed
-                        done -> MintEmeraldSoft
+                        done -> doneBg
                         else -> MaterialTheme.colorScheme.surface
                     },
-                    contentColor = if (selected) Color.White else CoralRedDeep,
+                    contentColor = when {
+                        selected -> Color.White
+                        done -> doneFg
+                        else -> coralText
+                    },
                     border = BorderStroke(
                         width = if (selected) 2.dp else 1.5.dp,
                         color = if (done) MintEmerald else CoralRed.copy(alpha = 0.25f)
@@ -295,6 +319,11 @@ fun EnglishAlphabetScreen(
     val current = list[selectedIdx]
     val isLearned = learnedKeys.contains("english:${current.id}")
 
+    val extras = LocalKidsThemeExtras.current
+    val blueText = if (extras.isDark) Color(0xFF7DD3FC) else SkyBlueDeep
+    val doneBg = if (extras.isDark) Color(0xFF0D3E2E) else MintEmeraldSoft
+    val doneFg = if (extras.isDark) Color(0xFF6EE7B7) else MintEmeraldDeep
+
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "ইংরেজি বর্ণমালা",
@@ -303,7 +332,7 @@ fun EnglishAlphabetScreen(
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = SkyBlue
+            accentColor = blueText
         )
 
         AnimatedContent(
@@ -312,7 +341,19 @@ fun EnglishAlphabetScreen(
                 (fadeIn(tween(260)) + scaleIn(initialScale = 0.9f)) togetherWith fadeOut(tween(180))
             },
             label = "en_letter_card",
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .pointerInput(list.size, selectedIdx) {
+                    var dragSum = 0f
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (dragSum < -70f && selectedIdx < list.lastIndex) selectedIdx++
+                            else if (dragSum > 70f && selectedIdx > 0) selectedIdx--
+                            dragSum = 0f
+                        },
+                        onHorizontalDrag = { _, dragAmount -> dragSum += dragAmount }
+                    )
+                }
         ) { item ->
             Surface(
                 shape = RoundedCornerShape(32.dp),
@@ -337,7 +378,7 @@ fun EnglishAlphabetScreen(
                             fontFamily = FredokaFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 68.sp,
-                            color = SkyBlueDeep
+                            color = blueText
                         )
                         Surface(
                             shape = CircleShape,
@@ -360,7 +401,7 @@ fun EnglishAlphabetScreen(
                     Text(
                         text = "বাংলা অর্থ: ${item.meaningBn}  (${item.phoneticBn})",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = SkyBlueDeep
+                        color = blueText
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -402,7 +443,7 @@ fun EnglishAlphabetScreen(
             onNext = { if (selectedIdx < list.lastIndex) selectedIdx++ },
             canPrev = selectedIdx > 0,
             canNext = selectedIdx < list.lastIndex,
-            accent = SkyBlue
+            accent = blueText
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -424,10 +465,14 @@ fun EnglishAlphabetScreen(
                     },
                     color = when {
                         selected -> SkyBlue
-                        done -> MintEmeraldSoft
+                        done -> doneBg
                         else -> MaterialTheme.colorScheme.surface
                     },
-                    contentColor = if (selected) Color.White else SkyBlueDeep,
+                    contentColor = when {
+                        selected -> Color.White
+                        done -> doneFg
+                        else -> blueText
+                    },
                     border = BorderStroke(
                         width = if (selected) 2.dp else 1.5.dp,
                         color = if (done) MintEmerald else SkyBlue.copy(alpha = 0.25f)
@@ -464,6 +509,11 @@ fun ArabicAlphabetScreen(
     val current = list[selectedIdx]
     val isLearned = learnedKeys.contains("arabic:${current.id}")
 
+    val extras = LocalKidsThemeExtras.current
+    val greenText = if (extras.isDark) Color(0xFF6EE7B7) else MintEmeraldDeep
+    val doneBg = if (extras.isDark) Color(0xFF4A370C) else SunnyAmberSoft
+    val doneFg = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep
+
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "আরবি হরফ",
@@ -472,7 +522,7 @@ fun ArabicAlphabetScreen(
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = MintEmerald
+            accentColor = greenText
         )
 
         AnimatedContent(
@@ -481,7 +531,19 @@ fun ArabicAlphabetScreen(
                 (fadeIn(tween(260)) + scaleIn(initialScale = 0.9f)) togetherWith fadeOut(tween(180))
             },
             label = "ar_letter_card",
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .pointerInput(list.size, selectedIdx) {
+                    var dragSum = 0f
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (dragSum < -70f && selectedIdx < list.lastIndex) selectedIdx++
+                            else if (dragSum > 70f && selectedIdx > 0) selectedIdx--
+                            dragSum = 0f
+                        },
+                        onHorizontalDrag = { _, dragAmount -> dragSum += dragAmount }
+                    )
+                }
         ) { item ->
             Surface(
                 shape = RoundedCornerShape(32.dp),
@@ -507,7 +569,7 @@ fun ArabicAlphabetScreen(
                             fontWeight = FontWeight.Bold,
                             fontSize = 90.sp,
                             lineHeight = 104.sp,
-                            color = MintEmeraldDeep,
+                            color = greenText,
                             modifier = Modifier.padding(start = 16.dp)
                         )
                         Surface(
@@ -526,7 +588,7 @@ fun ArabicAlphabetScreen(
                         fontFamily = BalooDa2FontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 26.sp,
-                        color = MintEmeraldDeep
+                        color = greenText
                     )
                     Text(
                         text = "${item.exampleWord} — অর্থ: ${item.exampleMeaningBn}",
@@ -574,7 +636,7 @@ fun ArabicAlphabetScreen(
             onNext = { if (selectedIdx < list.lastIndex) selectedIdx++ },
             canPrev = selectedIdx > 0,
             canNext = selectedIdx < list.lastIndex,
-            accent = MintEmerald
+            accent = greenText
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -596,10 +658,14 @@ fun ArabicAlphabetScreen(
                     },
                     color = when {
                         selected -> MintEmerald
-                        done -> SunnyAmberSoft
+                        done -> doneBg
                         else -> MaterialTheme.colorScheme.surface
                     },
-                    contentColor = if (selected) Color.White else MintEmeraldDeep,
+                    contentColor = when {
+                        selected -> Color.White
+                        done -> doneFg
+                        else -> greenText
+                    },
                     border = BorderStroke(
                         width = if (selected) 2.dp else 1.5.dp,
                         color = if (done) SunnyAmber else MintEmerald.copy(alpha = 0.28f)
@@ -629,6 +695,7 @@ private fun PrevNextRow(
     canNext: Boolean,
     accent: Color
 ) {
+    val cs = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -637,8 +704,9 @@ private fun PrevNextRow(
     ) {
         BounceSurface(
             onClick = { if (canPrev) onPrev() },
-            color = if (canPrev) Color.White else Color(0xFFF3F4F6),
-            border = BorderStroke(1.5.dp, accent.copy(alpha = if (canPrev) 0.4f else 0.1f)),
+            color = if (canPrev) cs.surface else cs.surfaceVariant,
+            contentColor = if (canPrev) accent else cs.onSurfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(1.5.dp, accent.copy(alpha = if (canPrev) 0.45f else 0.14f)),
             shape = RoundedCornerShape(50.dp),
             modifier = Modifier.height(48.dp)
         ) {
@@ -649,20 +717,21 @@ private fun PrevNextRow(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "আগেরটি",
-                    tint = if (canPrev) accent else Color.Gray
+                    tint = if (canPrev) accent else cs.onSurfaceVariant.copy(alpha = 0.5f)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "আগেরটি",
-                    color = if (canPrev) accent else Color.Gray,
+                    color = if (canPrev) accent else cs.onSurfaceVariant.copy(alpha = 0.5f),
                     fontWeight = FontWeight.Bold
                 )
             }
         }
         BounceSurface(
             onClick = { if (canNext) onNext() },
-            color = if (canNext) Color.White else Color(0xFFF3F4F6),
-            border = BorderStroke(1.5.dp, accent.copy(alpha = if (canNext) 0.4f else 0.1f)),
+            color = if (canNext) cs.surface else cs.surfaceVariant,
+            contentColor = if (canNext) accent else cs.onSurfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(1.5.dp, accent.copy(alpha = if (canNext) 0.45f else 0.14f)),
             shape = RoundedCornerShape(50.dp),
             modifier = Modifier.height(48.dp)
         ) {
@@ -672,14 +741,14 @@ private fun PrevNextRow(
             ) {
                 Text(
                     text = "পরেরটি",
-                    color = if (canNext) accent else Color.Gray,
+                    color = if (canNext) accent else cs.onSurfaceVariant.copy(alpha = 0.5f),
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = "পরেরটি",
-                    tint = if (canNext) accent else Color.Gray
+                    tint = if (canNext) accent else cs.onSurfaceVariant.copy(alpha = 0.5f)
                 )
             }
         }

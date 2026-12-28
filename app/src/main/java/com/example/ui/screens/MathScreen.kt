@@ -45,6 +45,7 @@ import com.example.ui.components.KidsTopBar
 import com.example.ui.components.SpeakPillButton
 import com.example.ui.theme.BalooDa2FontFamily
 import com.example.ui.theme.CoralRed
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.SkyBlue
@@ -69,6 +70,10 @@ fun MathWorldScreen(
 ) {
     var activeTab by remember { mutableIntStateOf(0) } // 0=Numbers, 1=Shapes/Colors, 2=Math Game
 
+    val extras = LocalKidsThemeExtras.current
+    val amberText = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep
+    val amberButtonBg = if (extras.isDark) Color(0xFFD97706) else SunnyAmberDeep
+
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "গণিতের জাদু",
@@ -77,7 +82,7 @@ fun MathWorldScreen(
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = SunnyAmberDeep
+            accentColor = amberText
         )
 
         Row(
@@ -93,7 +98,7 @@ fun MathWorldScreen(
                     label = { Text(label, fontWeight = FontWeight.Bold, fontSize = 13.sp) },
                     modifier = Modifier.height(48.dp),
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = SunnyAmber,
+                        selectedContainerColor = amberButtonBg,
                         selectedLabelColor = Color.White
                     )
                 )
@@ -133,7 +138,7 @@ fun MathWorldScreen(
                                     fontFamily = BalooDa2FontFamily,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 62.sp,
-                                    color = SunnyAmberDeep
+                                    color = amberText
                                 )
                                 Text(
                                     text = "${item.wordBn}  •  ${item.wordEn}",
@@ -152,7 +157,7 @@ fun MathWorldScreen(
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     SpeakPillButton(
                                         onClick = { onSpeakBn("${item.wordBn}, ইংরেজিতে ${item.wordEn}") },
-                                        containerColor = SunnyAmberDeep
+                                        containerColor = amberButtonBg
                                     )
                                     BounceSurface(
                                         onClick = { onMarkLearned("math", "num_${item.number}", "সংখ্যা: ${item.banglaDigit}") },
@@ -189,9 +194,9 @@ fun MathWorldScreen(
                                         selectedNumber = idx
                                         onSpeakBn(num.wordBn)
                                     },
-                                    color = if (selected) SunnyAmber else MaterialTheme.colorScheme.surface,
-                                    contentColor = if (selected) Color.White else SunnyAmberDeep,
-                                    border = BorderStroke(1.5.dp, SunnyAmber.copy(alpha = 0.5f)),
+                                    color = if (selected) amberButtonBg else MaterialTheme.colorScheme.surface,
+                                    contentColor = if (selected) Color.White else amberText,
+                                    border = BorderStroke(1.5.dp, SunnyAmber.copy(alpha = 0.55f)),
                                     shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier.size(60.dp)
                                 ) {
@@ -248,12 +253,19 @@ fun MathWorldScreen(
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
+                                    val shapeTextColor = if (extras.isDark) {
+                                        Color(
+                                            red = (sc.color.red + 0.35f).coerceAtMost(1f),
+                                            green = (sc.color.green + 0.35f).coerceAtMost(1f),
+                                            blue = (sc.color.blue + 0.35f).coerceAtMost(1f)
+                                        )
+                                    } else sc.color
                                     Text(
                                         text = "${sc.nameBn} (${sc.nameEn})",
                                         fontFamily = BalooDa2FontFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 22.sp,
-                                        color = sc.color
+                                        color = shapeTextColor
                                     )
                                     Text(
                                         text = sc.descriptionBn,
@@ -305,6 +317,10 @@ private fun MiniMathGameView(
     val (nums, correctAnswer, options) = problem
     val (x, y, isAdd) = nums
 
+    val extras = LocalKidsThemeExtras.current
+    val amberText = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep
+    val amberBtn = if (extras.isDark) Color(0xFFD97706) else SunnyAmberDeep
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -327,7 +343,7 @@ private fun MiniMathGameView(
                 Text(
                     text = if (isAdd) "মজার যোগ অঙ্ক! ➕" else "মজার বিয়োগ অঙ্ক! ➖",
                     style = MaterialTheme.typography.titleMedium,
-                    color = SunnyAmberDeep
+                    color = amberText
                 )
                 Text(
                     text = "${AgeRoutineEngine.toBanglaDigits(x)} ${if (isAdd) "+" else "−"} ${AgeRoutineEngine.toBanglaDigits(y)} = ?",
@@ -344,7 +360,7 @@ private fun MiniMathGameView(
                 SpeakPillButton(
                     onClick = { onSpeakBn("$x ${if (isAdd) "যোগ" else "বিয়োগ"} $y কত হবে?") },
                     labelBn = "প্রশ্ন শুনুন",
-                    containerColor = SunnyAmberDeep
+                    containerColor = amberBtn
                 )
             }
         }
@@ -363,7 +379,7 @@ private fun MiniMathGameView(
                             isPicked && !isRight -> CoralRed
                             else -> MaterialTheme.colorScheme.surface
                         }
-                        val fg = if (isPicked) Color.White else SunnyAmberDeep
+                        val fg = if (isPicked) Color.White else amberText
                         BounceSurface(
                             onClick = {
                                 picked = opt

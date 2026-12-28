@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,7 @@ import com.example.ui.components.KidsTopBar
 import com.example.ui.components.SpeakPillButton
 import com.example.ui.theme.BalooDa2FontFamily
 import com.example.ui.theme.FredokaFontFamily
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SunnyAmber
@@ -130,12 +133,25 @@ fun WordMeaningScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val extras = LocalKidsThemeExtras.current
             AnimatedContent(
                 targetState = current,
                 transitionSpec = {
                     (fadeIn(tween(260)) + scaleIn(initialScale = 0.88f)) togetherWith fadeOut(tween(180))
                 },
-                label = "random_word"
+                label = "random_word",
+                modifier = Modifier.pointerInput(pool, current.id) {
+                    var dragSum = 0f
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (dragSum < -70f || dragSum > 70f) {
+                                pickRandomNext()
+                            }
+                            dragSum = 0f
+                        },
+                        onHorizontalDrag = { _, dragAmount -> dragSum += dragAmount }
+                    )
+                }
             ) { item ->
                 Surface(
                     shape = RoundedCornerShape(34.dp),
@@ -211,12 +227,12 @@ fun WordMeaningScreen(
                                         fontFamily = BalooDa2FontFamily,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 30.sp,
-                                        color = MintEmerald
+                                        color = if (extras.isDark) Color(0xFF6EE7B7) else MintEmerald
                                     )
                                     Text(
                                         text = item.exampleEn,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = SkyBlue,
+                                        color = if (extras.isDark) Color(0xFF7DD3FC) else SkyBlue,
                                         textAlign = TextAlign.Center
                                     )
                                     Text(

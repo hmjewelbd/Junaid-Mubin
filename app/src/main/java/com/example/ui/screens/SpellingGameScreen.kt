@@ -52,6 +52,7 @@ import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BerryPurpleDeep
 import com.example.ui.theme.BerryPurpleSoft
 import com.example.ui.theme.CoralRed
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.SunnyAmber
@@ -87,6 +88,11 @@ fun SpellingGameScreen(
     var status by remember(current.id, wordIndex) { mutableStateOf<Boolean?>(null) } // true=solved, false=wrong
 
     val builtWord = selectedIndices.mapNotNull { id -> bankTiles.find { it.first == id }?.second }.joinToString("")
+    val extras = LocalKidsThemeExtras.current
+    val purpleText = if (extras.isDark) Color(0xFFC4B5FD) else BerryPurpleDeep
+    val greenText = if (extras.isDark) Color(0xFF6EE7B7) else MintEmeraldDeep
+    val amberBg = if (extras.isDark) Color(0xFF4A370C) else SunnyAmberSoft
+    val amberFg = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep
 
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
@@ -96,7 +102,7 @@ fun SpellingGameScreen(
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = BerryPurple
+            accentColor = purpleText
         )
 
         Row(
@@ -162,7 +168,7 @@ fun SpellingGameScreen(
                     Text(
                         text = if (banglaMode) "ইঙ্গিত: ${current.hintBn} (${current.meaningEn})" else "বাংলা অর্থ: ${current.hintBn}",
                         style = MaterialTheme.typography.titleMedium,
-                        color = BerryPurpleDeep
+                        color = purpleText
                     )
                     SpeakPillButton(
                         onClick = {
@@ -218,13 +224,13 @@ fun SpellingGameScreen(
                 Text(
                     text = "মাশাআল্লাহ! সঠিক বানান: ${current.word} 🎉",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MintEmeraldDeep
+                    color = greenText
                 )
             } else if (status == false) {
                 Text(
                     text = "একটু ভুল হয়েছে, আবার চেষ্টা করো!",
                     style = MaterialTheme.typography.titleMedium,
-                    color = CoralRed
+                    color = if (extras.isDark) Color(0xFFFF8A92) else CoralRed
                 )
             }
 
@@ -257,8 +263,8 @@ fun SpellingGameScreen(
                             }
                         },
                         color = if (used) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
-                        contentColor = if (used) Color.Gray else BerryPurpleDeep,
-                        border = BorderStroke(2.dp, if (used) Color.Transparent else BerryPurple),
+                        contentColor = if (used) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f) else purpleText,
+                        border = BorderStroke(2.dp, if (used) Color.Transparent else purpleText.copy(alpha = 0.7f)),
                         shape = RoundedCornerShape(18.dp),
                         shadowElevation = if (used) 0.dp else 3.dp,
                         modifier = Modifier.size(width = 68.dp, height = 64.dp)
@@ -296,9 +302,9 @@ fun SpellingGameScreen(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Backspace, contentDescription = "মুছুন", tint = BerryPurple)
+                        Icon(Icons.Rounded.Backspace, contentDescription = "মুছুন", tint = purpleText)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("মুছুন", fontWeight = FontWeight.Bold, color = BerryPurple)
+                        Text("মুছুন", fontWeight = FontWeight.Bold, color = purpleText)
                     }
                 }
 
@@ -323,7 +329,8 @@ fun SpellingGameScreen(
                             }
                         }
                     },
-                    color = SunnyAmberSoft,
+                    color = amberBg,
+                    contentColor = amberFg,
                     border = BorderStroke(1.5.dp, SunnyAmber),
                     shape = RoundedCornerShape(50.dp),
                     modifier = Modifier.height(48.dp)
@@ -332,9 +339,9 @@ fun SpellingGameScreen(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Lightbulb, contentDescription = "হিন্ট", tint = SunnyAmberDeep)
+                        Icon(Icons.Rounded.Lightbulb, contentDescription = "হিন্ট", tint = amberFg)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("হিন্ট", fontWeight = FontWeight.Bold, color = SunnyAmberDeep)
+                        Text("হিন্ট", fontWeight = FontWeight.Bold, color = amberFg)
                     }
                 }
 

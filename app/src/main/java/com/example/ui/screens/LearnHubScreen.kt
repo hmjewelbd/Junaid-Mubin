@@ -172,7 +172,13 @@ fun LearnHubScreen(
                     (world.learnedCount.toFloat() / world.totalCount.toFloat()).coerceIn(0f, 1f)
                 } else 0f
                 val cardBg = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else world.bg
-                val cardAccent = if (extras.isDark) MaterialTheme.colorScheme.primary else world.accent
+                val cardAccent = if (extras.isDark) {
+                    Color(
+                        red = (world.accent.red + 0.35f).coerceAtMost(1f),
+                        green = (world.accent.green + 0.35f).coerceAtMost(1f),
+                        blue = (world.accent.blue + 0.35f).coerceAtMost(1f)
+                    )
+                } else world.accent
                 BounceSurface(
                     onClick = { onNavigate(world.target) },
                     color = cardBg,

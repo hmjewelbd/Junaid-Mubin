@@ -141,7 +141,13 @@ fun QuizHubScreen(
             items(QuizTopic.entries.toList()) { topic ->
                 val (bg, accent) = palette[topic.ordinal % palette.size]
                 val cardBg = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else bg
-                val cardAccent = if (extras.isDark) MaterialTheme.colorScheme.primary else accent
+                val cardAccent = if (extras.isDark) {
+                    Color(
+                        red = (accent.red + 0.35f).coerceAtMost(1f),
+                        green = (accent.green + 0.35f).coerceAtMost(1f),
+                        blue = (accent.blue + 0.35f).coerceAtMost(1f)
+                    )
+                } else accent
                 BounceSurface(
                     onClick = { onSelectTopic(topic) },
                     color = cardBg,

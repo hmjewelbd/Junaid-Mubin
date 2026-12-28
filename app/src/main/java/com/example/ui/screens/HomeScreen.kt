@@ -494,7 +494,7 @@ private fun BirthdayWishBanner(
         ) {
             Surface(
                 shape = CircleShape,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -599,6 +599,13 @@ fun RoutineTaskRow(
     onOpenLinked: () -> Unit
 ) {
     val extras = LocalKidsThemeExtras.current
+    val doneAccent = if (extras.isDark) Color(0xFF6EE7B7) else MintEmeraldDeep
+    val pendingAccent = if (extras.isDark) Color(0xFF7DD3FC) else SkyBlueDeep
+    val starBg = if (extras.isDark) Color(0xFF4A370C) else SunnyAmberSoft
+    val starFg = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep
+    val goBg = if (extras.isDark) Color(0xFF0E3A58) else SkyBlueSoft
+    val goFg = if (extras.isDark) Color(0xFFBAE6FD) else SkyBlueDeep
+
     BounceSurface(
         onClick = onToggle,
         color = if (isDone) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface,
@@ -619,7 +626,7 @@ fun RoutineTaskRow(
             Icon(
                 imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                 contentDescription = if (isDone) "সম্পন্ন" else "বাকি আছে",
-                tint = if (isDone) MintEmeraldDeep else CoralRed.copy(alpha = 0.65f),
+                tint = if (isDone) doneAccent else CoralRed.copy(alpha = 0.8f),
                 modifier = Modifier.size(30.dp)
             )
             Text(text = task.emoji, fontSize = 26.sp)
@@ -627,7 +634,7 @@ fun RoutineTaskRow(
                 Text(
                     text = task.timeLabelBn,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isDone) MintEmeraldDeep else SkyBlueDeep
+                    color = if (isDone) doneAccent else pendingAccent
                 )
                 Text(
                     text = task.titleBn,
@@ -647,7 +654,8 @@ fun RoutineTaskRow(
             ) {
                 Surface(
                     shape = RoundedCornerShape(50.dp),
-                    color = SunnyAmberSoft
+                    color = starBg,
+                    contentColor = starFg
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -656,13 +664,13 @@ fun RoutineTaskRow(
                         Icon(
                             imageVector = Icons.Rounded.Star,
                             contentDescription = null,
-                            tint = SunnyAmberDeep,
+                            tint = starFg,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = "+${AgeRoutineEngine.toBanglaDigits(task.starReward)}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = SunnyAmberDeep,
+                            color = starFg,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -671,12 +679,13 @@ fun RoutineTaskRow(
                     Surface(
                         onClick = onOpenLinked,
                         shape = RoundedCornerShape(50.dp),
-                        color = SkyBlueSoft
+                        color = goBg,
+                        contentColor = goFg
                     ) {
                         Text(
                             text = "চলো →",
                             style = MaterialTheme.typography.labelSmall,
-                            color = SkyBlueDeep,
+                            color = goFg,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )

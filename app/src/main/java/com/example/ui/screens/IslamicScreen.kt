@@ -112,7 +112,8 @@ fun IslamicHubScreen(
 
         BounceSurface(
             onClick = { onStartIslamicQuiz(QuizTopic.ISLAMIC) },
-            color = SunnyAmberSoft,
+            color = if (extras.isDark) Color(0xFF4A370C) else SunnyAmberSoft,
+            contentColor = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep,
             border = BorderStroke(1.5.dp, SunnyAmber),
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier
@@ -124,7 +125,7 @@ fun IslamicHubScreen(
                 Text(
                     text = "🌙 দোয়া ও আদব নিয়ে মজার কুইজ খেলো!",
                     style = MaterialTheme.typography.titleSmall,
-                    color = SunnyAmberDeep,
+                    color = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -218,7 +219,7 @@ fun IslamicHubScreen(
                             Text(
                                 text = dua.meaningEn,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MintEmeraldDeep
+                                color = cardAccent
                             )
 
                             Row(
@@ -233,7 +234,7 @@ fun IslamicHubScreen(
                                 )
                                 BounceSurface(
                                     onClick = { onMarkLearned("dua", dua.id, "দোয়া: ${dua.titleBn}") },
-                                    color = if (done) MintEmeraldDeep else SunnyAmber,
+                                    color = if (done) MintEmeraldDeep else Color(0xFFD97706),
                                     contentColor = Color.White,
                                     shape = RoundedCornerShape(50.dp),
                                     modifier = Modifier.height(48.dp)

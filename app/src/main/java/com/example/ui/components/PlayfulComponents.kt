@@ -192,10 +192,14 @@ fun StarBadge(
     stars: Int,
     modifier: Modifier = Modifier
 ) {
+    val extras = LocalKidsThemeExtras.current
+    val bg = if (extras.isDark) Color(0xFF4A370C) else SunnyAmberSoft
+    val fg = if (extras.isDark) Color(0xFFFCD34D) else SunnyAmberDeep
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50.dp),
-        color = SunnyAmberSoft,
+        color = bg,
+        contentColor = fg,
         border = BorderStroke(2.dp, SunnyAmber),
         shadowElevation = 2.dp
     ) {
@@ -207,13 +211,13 @@ fun StarBadge(
             Icon(
                 imageVector = Icons.Rounded.Star,
                 contentDescription = "তারা",
-                tint = SunnyAmberDeep,
+                tint = fg,
                 modifier = Modifier.size(20.dp)
             )
             Text(
                 text = AgeRoutineEngine.toBanglaDigits(stars),
                 style = MaterialTheme.typography.labelLarge,
-                color = SunnyAmberDeep,
+                color = fg,
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -481,13 +485,14 @@ fun ParentalGateDialog(
     var answerText by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
 
+    val cs = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = "বাবা-মায়ের যাচাই",
-                tint = BerryPurple,
+                tint = cs.primary,
                 modifier = Modifier.size(32.dp)
             )
         },
@@ -511,7 +516,7 @@ fun ParentalGateDialog(
                 Text(
                     text = "$a + $b = ?",
                     style = MaterialTheme.typography.displaySmall,
-                    color = BerryPurple,
+                    color = cs.primary,
                     fontWeight = FontWeight.ExtraBold
                 )
                 OutlinedTextField(
@@ -541,7 +546,10 @@ fun ParentalGateDialog(
                         showError = true
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = BerryPurple),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = cs.primary,
+                    contentColor = cs.onPrimary
+                ),
                 modifier = Modifier
                     .height(48.dp)
                     .testTag("parental_gate_confirm")

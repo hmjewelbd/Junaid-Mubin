@@ -41,8 +41,36 @@ class ThemePreferences(context: Context) {
         prefs.edit { putString(KEY_COLOR_THEME, theme.id) }
     }
 
+    // Password protection for Parents Retro Games zone (stored offline locally)
+    fun hasGamesPassword(): Boolean = !prefs.getString(KEY_GAMES_PASS, null).isNullOrEmpty()
+
+    fun verifyGamesPassword(input: String): Boolean {
+        val saved = prefs.getString(KEY_GAMES_PASS, null) ?: return false
+        return saved == input.trim()
+    }
+
+    fun setGamesPassword(newPassword: String) {
+        prefs.edit { putString(KEY_GAMES_PASS, newPassword.trim()) }
+    }
+
+    fun clearGamesPassword() {
+        prefs.edit { remove(KEY_GAMES_PASS) }
+    }
+
+    // Offline High Scores for the 5 Retro Arcade Games
+    fun getHighScore(gameId: String): Int = prefs.getInt("hs_$gameId", 0)
+
+    fun updateHighScore(gameId: String, score: Int): Int {
+        val current = getHighScore(gameId)
+        return if (score > current) {
+            prefs.edit { putInt("hs_$gameId", score) }
+            score
+        } else current
+    }
+
     companion object {
         private const val KEY_DARK_MODE = "dark_mode_enabled"
         private const val KEY_COLOR_THEME = "selected_color_theme"
+        private const val KEY_GAMES_PASS = "parents_games_password"
     }
 }

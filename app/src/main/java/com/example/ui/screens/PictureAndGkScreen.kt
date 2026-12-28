@@ -183,12 +183,12 @@ fun PictureToNameScreen(
                         if (done) {
                             Surface(
                                 shape = RoundedCornerShape(50.dp),
-                                color = MintEmeraldSoft
+                                color = if (extras.isDark) Color(0xFF0D3E2E) else MintEmeraldSoft
                             ) {
                                 Text(
                                     text = "শেখা হয়েছে ✓",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MintEmerald,
+                                    color = if (extras.isDark) Color(0xFF6EE7B7) else MintEmerald,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
@@ -295,7 +295,7 @@ fun GeneralKnowledgeScreen(
                             Text(
                                 text = gk.category,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TealSplash,
+                                color = if (extras.isDark) Color(0xFF5EEAD4) else TealSplash,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(

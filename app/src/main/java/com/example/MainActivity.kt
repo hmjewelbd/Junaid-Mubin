@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
@@ -45,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +60,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.components.ConfettiCelebrationOverlay
 import com.example.ui.navigation.AppScreen
 import com.example.ui.navigation.BottomTab
+import com.example.ui.navigation.RetroGame
 import com.example.ui.screens.ArabicAlphabetScreen
 import com.example.ui.screens.BanglaAlphabetScreen
 import com.example.ui.screens.EnglishAlphabetScreen
@@ -65,6 +69,7 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.IslamicHubScreen
 import com.example.ui.screens.LearnHubScreen
 import com.example.ui.screens.MathWorldScreen
+import com.example.ui.screens.ParentChecklistScreen
 import com.example.ui.screens.ParentsDashboardScreen
 import com.example.ui.screens.PictureToNameScreen
 import com.example.ui.screens.ProfileScreen
@@ -73,14 +78,17 @@ import com.example.ui.screens.QuizPlayScreen
 import com.example.ui.screens.SpellingGameScreen
 import com.example.ui.screens.SplashScreen
 import com.example.ui.screens.WordMeaningScreen
-import com.example.ui.theme.BerryPurple
-import com.example.ui.theme.BerryPurpleSoft
-import com.example.ui.theme.CoralRed
-import com.example.ui.theme.CoralRedSoft
+import com.example.ui.screens.games.BreakoutGameScreen
+import com.example.ui.screens.games.DinoRunnerGameScreen
+import com.example.ui.screens.games.FlappyStarGameScreen
+import com.example.ui.screens.games.Game2048Screen
+import com.example.ui.screens.games.ParentsGamesHubScreen
+import com.example.ui.screens.games.SnakeGameScreen
 import com.example.ui.theme.JunaidMubinTheme
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,16 +118,37 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
     val colorTheme by vm.colorTheme.collectAsStateWithLifecycle()
     val confettiKey by vm.confettiTrigger.collectAsStateWithLifecycle()
     val toastBanner by vm.toastBanner.collectAsStateWithLifecycle()
+    val checklistItems by vm.checklistItems.collectAsStateWithLifecycle()
+    val checklistCheckedIds by vm.checklistCheckedIdsToday.collectAsStateWithLifecycle()
+    val highScores by vm.highScores.collectAsStateWithLifecycle()
 
     val backStack = remember { mutableStateListOf<AppScreen>(AppScreen.Splash) }
     var currentTab by remember { mutableStateOf(BottomTab.HOME) }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { BottomTab.entries.size })
+    val coroutineScope = rememberCoroutineScope()
     val currentScreen = backStack.lastOrNull() ?: AppScreen.MainTabs(currentTab)
+
+    LaunchedEffect(pagerState.currentPage) {
+        val pageTab = BottomTab.entries.getOrNull(pagerState.currentPage) ?: BottomTab.HOME
+        if (currentTab != pageTab) {
+            currentTab = pageTab
+        }
+    }
+
+    fun selectTab(tab: BottomTab) {
+        currentTab = tab
+        if (backStack.lastOrNull() !is AppScreen.MainTabs) {
+            backStack.clear()
+            backStack.add(AppScreen.MainTabs(tab))
+        }
+        coroutineScope.launch {
+            pagerState.animateScrollToPage(tab.ordinal)
+        }
+    }
 
     fun pushScreen(screen: AppScreen) {
         if (screen is AppScreen.MainTabs) {
-            currentTab = screen.selectedTab
-            backStack.clear()
-            backStack.add(AppScreen.MainTabs(currentTab))
+            selectTab(screen.selectedTab)
         } else {
             backStack.add(screen)
         }
@@ -129,7 +158,7 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
         if (backStack.size > 1) {
             backStack.removeAt(backStack.lastIndex)
         } else {
-            currentTab = BottomTab.HOME
+            selectTab(BottomTab.HOME)
         }
     }
 
@@ -152,7 +181,7 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
         if (isSubScreen) {
             popBack()
         } else {
-            currentTab = BottomTab.HOME
+            selectTab(BottomTab.HOME)
         }
     }
 
@@ -174,11 +203,7 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
                     if (currentScreen is AppScreen.MainTabs) {
                         KidsBottomBar(
                             selectedTab = currentTab,
-                            onSelectTab = { tab ->
-                                currentTab = tab
-                                backStack.clear()
-                                backStack.add(AppScreen.MainTabs(tab))
-                            }
+                            onSelectTab = { tab -> selectTab(tab) }
                         )
                     }
                 }
@@ -198,58 +223,68 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
                         when (screen) {
                             is AppScreen.Splash -> Unit
                             is AppScreen.MainTabs -> {
-                                when (currentTab) {
-                                    BottomTab.HOME -> HomeScreen(
-                                        ageInfo = ageInfo,
-                                        routineTasks = routineTasks,
-                                        completedRoutineIds = completedRoutineIds,
-                                        totalStars = totalStars,
-                                        isMuted = isMuted,
-                                        onToggleMute = { vm.toggleMute() },
-                                        onToggleDarkMode = { vm.toggleDarkMode() },
-                                        onSpeak = { vm.voiceManager.speakBangla(it) },
-                                        onToggleRoutineTask = { vm.toggleRoutineTask(it) },
-                                        onNavigate = { pushScreen(it) }
-                                    )
-                                    BottomTab.LEARN -> LearnHubScreen(
-                                        learnedKeys = learnedKeys,
-                                        totalStars = totalStars,
-                                        isMuted = isMuted,
-                                        onToggleMute = { vm.toggleMute() },
-                                        onNavigate = { pushScreen(it) }
-                                    )
-                                    BottomTab.QUIZ -> QuizHubScreen(
-                                        totalStars = totalStars,
-                                        isMuted = isMuted,
-                                        onToggleMute = { vm.toggleMute() },
-                                        onSelectTopic = { pushScreen(AppScreen.QuizPlay(it)) }
-                                    )
-                                    BottomTab.ISLAMIC -> IslamicHubScreen(
-                                        initialTab = 0,
-                                        onBack = null,
-                                        learnedKeys = learnedKeys,
-                                        totalStars = totalStars,
-                                        isMuted = isMuted,
-                                        onToggleMute = { vm.toggleMute() },
-                                        onSpeakAr = { ar, fb -> vm.voiceManager.speakArabic(ar, fb) },
-                                        onSpeakBn = { vm.voiceManager.speakBangla(it) },
-                                        onMarkLearned = { subj, id, lbl -> vm.markLearned(subj, id, lbl) },
-                                        onStartIslamicQuiz = { pushScreen(AppScreen.QuizPlay(it)) }
-                                    )
-                                    BottomTab.PROFILE -> ProfileScreen(
-                                        ageInfo = ageInfo,
-                                        totalStars = totalStars,
-                                        routineCompleted = completedRoutineIds.size,
-                                        routineTotal = routineTasks.size,
-                                        isMuted = isMuted,
-                                        isDarkMode = isDarkMode,
-                                        selectedTheme = colorTheme,
-                                        onToggleDarkMode = { vm.toggleDarkMode() },
-                                        onSelectTheme = { vm.selectColorTheme(it) },
-                                        onToggleMute = { vm.toggleMute() },
-                                        onOpenParentsDashboard = { pushScreen(AppScreen.ParentsDashboard) },
-                                        onSpeak = { vm.voiceManager.speakBangla(it) }
-                                    )
+                                HorizontalPager(
+                                    state = pagerState,
+                                    beyondViewportPageCount = 1,
+                                    modifier = Modifier.fillMaxSize()
+                                ) { page ->
+                                    when (BottomTab.entries[page]) {
+                                        BottomTab.HOME -> HomeScreen(
+                                            ageInfo = ageInfo,
+                                            routineTasks = routineTasks,
+                                            completedRoutineIds = completedRoutineIds,
+                                            totalStars = totalStars,
+                                            isMuted = isMuted,
+                                            onToggleMute = { vm.toggleMute() },
+                                            onToggleDarkMode = { vm.toggleDarkMode() },
+                                            onSpeak = { vm.voiceManager.speakBangla(it) },
+                                            onToggleRoutineTask = { vm.toggleRoutineTask(it) },
+                                            onNavigate = { pushScreen(it) }
+                                        )
+                                        BottomTab.LEARN -> LearnHubScreen(
+                                            learnedKeys = learnedKeys,
+                                            totalStars = totalStars,
+                                            isMuted = isMuted,
+                                            onToggleMute = { vm.toggleMute() },
+                                            onNavigate = { pushScreen(it) }
+                                        )
+                                        BottomTab.QUIZ -> QuizHubScreen(
+                                            totalStars = totalStars,
+                                            isMuted = isMuted,
+                                            onToggleMute = { vm.toggleMute() },
+                                            onSelectTopic = { pushScreen(AppScreen.QuizPlay(it)) }
+                                        )
+                                        BottomTab.ISLAMIC -> IslamicHubScreen(
+                                            initialTab = 0,
+                                            onBack = null,
+                                            learnedKeys = learnedKeys,
+                                            totalStars = totalStars,
+                                            isMuted = isMuted,
+                                            onToggleMute = { vm.toggleMute() },
+                                            onSpeakAr = { ar, fb -> vm.voiceManager.speakArabic(ar, fb) },
+                                            onSpeakBn = { vm.voiceManager.speakBangla(it) },
+                                            onMarkLearned = { subj, id, lbl -> vm.markLearned(subj, id, lbl) },
+                                            onStartIslamicQuiz = { pushScreen(AppScreen.QuizPlay(it)) }
+                                        )
+                                        BottomTab.PROFILE -> ProfileScreen(
+                                            ageInfo = ageInfo,
+                                            totalStars = totalStars,
+                                            routineCompleted = completedRoutineIds.size,
+                                            routineTotal = routineTasks.size,
+                                            checklistDoneCount = checklistItems.count { checklistCheckedIds.contains(it.id) },
+                                            checklistTotalCount = checklistItems.size,
+                                            isMuted = isMuted,
+                                            isDarkMode = isDarkMode,
+                                            selectedTheme = colorTheme,
+                                            onToggleDarkMode = { vm.toggleDarkMode() },
+                                            onSelectTheme = { vm.selectColorTheme(it) },
+                                            onToggleMute = { vm.toggleMute() },
+                                            onOpenParentsDashboard = { pushScreen(AppScreen.ParentsDashboard) },
+                                            onOpenChecklist = { pushScreen(AppScreen.ParentChecklist) },
+                                            onOpenGames = { pushScreen(AppScreen.ParentsGamesHub) },
+                                            onSpeak = { vm.voiceManager.speakBangla(it) }
+                                        )
+                                    }
                                 }
                             }
                             is AppScreen.BanglaAlphabet -> BanglaAlphabetScreen(
@@ -369,11 +404,86 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
                             is AppScreen.ParentsDashboard -> ParentsDashboardScreen(
                                 ageInfo = ageInfo,
                                 stats = parentsStats,
+                                checklistDoneCount = checklistItems.count { checklistCheckedIds.contains(it.id) },
+                                checklistTotalCount = checklistItems.size,
                                 isMuted = isMuted,
                                 onToggleMute = { vm.toggleMute() },
+                                onToggleDarkMode = { vm.toggleDarkMode() },
+                                onOpenChecklist = { pushScreen(AppScreen.ParentChecklist) },
                                 onResetProgress = { vm.resetAllProgress() },
                                 onBack = { popBack() }
                             )
+                            is AppScreen.ParentChecklist -> ParentChecklistScreen(
+                                items = checklistItems,
+                                checkedIds = checklistCheckedIds,
+                                totalStars = totalStars,
+                                isMuted = isMuted,
+                                onToggleMute = { vm.toggleMute() },
+                                onToggleDarkMode = { vm.toggleDarkMode() },
+                                onAddCustomItem = { title, cat -> vm.addChecklistItem(title, cat) },
+                                onToggleCheck = { id -> vm.toggleChecklistItem(id) },
+                                onDeleteItem = { id -> vm.deleteChecklistItem(id) },
+                                onBack = { popBack() }
+                            )
+                            is AppScreen.ParentsGamesHub -> ParentsGamesHubScreen(
+                                hasPassword = vm.hasGamesPassword(),
+                                highScores = highScores,
+                                totalStars = totalStars,
+                                isMuted = isMuted,
+                                onToggleMute = { vm.toggleMute() },
+                                onToggleDarkMode = { vm.toggleDarkMode() },
+                                onVerifyPassword = { vm.verifyGamesPassword(it) },
+                                onSetPassword = { vm.setGamesPassword(it) },
+                                onSelectGame = { pushScreen(AppScreen.RetroGamePlay(it)) },
+                                onBack = { popBack() }
+                            )
+                            is AppScreen.RetroGamePlay -> when (screen.game) {
+                                RetroGame.DINO -> DinoRunnerGameScreen(
+                                    highScore = highScores[RetroGame.DINO.id] ?: 0,
+                                    totalStars = totalStars,
+                                    isMuted = isMuted,
+                                    onToggleMute = { vm.toggleMute() },
+                                    onToggleDarkMode = { vm.toggleDarkMode() },
+                                    onSubmitScore = { vm.submitGameScore(RetroGame.DINO, it) },
+                                    onBack = { popBack() }
+                                )
+                                RetroGame.SNAKE -> SnakeGameScreen(
+                                    highScore = highScores[RetroGame.SNAKE.id] ?: 0,
+                                    totalStars = totalStars,
+                                    isMuted = isMuted,
+                                    onToggleMute = { vm.toggleMute() },
+                                    onToggleDarkMode = { vm.toggleDarkMode() },
+                                    onSubmitScore = { vm.submitGameScore(RetroGame.SNAKE, it) },
+                                    onBack = { popBack() }
+                                )
+                                RetroGame.BREAKOUT -> BreakoutGameScreen(
+                                    highScore = highScores[RetroGame.BREAKOUT.id] ?: 0,
+                                    totalStars = totalStars,
+                                    isMuted = isMuted,
+                                    onToggleMute = { vm.toggleMute() },
+                                    onToggleDarkMode = { vm.toggleDarkMode() },
+                                    onSubmitScore = { vm.submitGameScore(RetroGame.BREAKOUT, it) },
+                                    onBack = { popBack() }
+                                )
+                                RetroGame.FLAPPY -> FlappyStarGameScreen(
+                                    highScore = highScores[RetroGame.FLAPPY.id] ?: 0,
+                                    totalStars = totalStars,
+                                    isMuted = isMuted,
+                                    onToggleMute = { vm.toggleMute() },
+                                    onToggleDarkMode = { vm.toggleDarkMode() },
+                                    onSubmitScore = { vm.submitGameScore(RetroGame.FLAPPY, it) },
+                                    onBack = { popBack() }
+                                )
+                                RetroGame.GAME_2048 -> Game2048Screen(
+                                    highScore = highScores[RetroGame.GAME_2048.id] ?: 0,
+                                    totalStars = totalStars,
+                                    isMuted = isMuted,
+                                    onToggleMute = { vm.toggleMute() },
+                                    onToggleDarkMode = { vm.toggleDarkMode() },
+                                    onSubmitScore = { vm.submitGameScore(RetroGame.GAME_2048, it) },
+                                    onBack = { popBack() }
+                                )
+                            }
                         }
                     }
                 }

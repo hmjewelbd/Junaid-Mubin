@@ -8,6 +8,8 @@ import com.example.data.age.AgeRoutineEngine
 import com.example.data.local.AppColorTheme
 import com.example.data.local.JunaidDatabase
 import com.example.data.local.LearnedItemEntity
+import com.example.data.local.ParentChecklistCheckEntity
+import com.example.data.local.ParentChecklistItemEntity
 import com.example.data.local.ProgressRepository
 import com.example.data.local.QuizResultEntity
 import com.example.data.local.RoutineCompletionEntity
@@ -16,6 +18,7 @@ import com.example.data.local.ThemePreferences
 import com.example.data.model.AgeInfo
 import com.example.data.model.DailyRoutineTask
 import com.example.data.model.QuizTopic
+import com.example.ui.navigation.RetroGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +53,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _colorTheme = MutableStateFlow(themePrefs.getColorTheme())
     val colorTheme: StateFlow<AppColorTheme> = _colorTheme.asStateFlow()
+
+    private val _highScores = MutableStateFlow(
+        RetroGame.entries.associate { it.id to themePrefs.getHighScore(it.id) }
+    )
+    val highScores: StateFlow<Map<String, Int>> = _highScores.asStateFlow()
 
     private val _ageInfo = MutableStateFlow(AgeRoutineEngine.calculateAgeInfo())
     val ageInfo: StateFlow<AgeInfo> = _ageInfo.asStateFlow()
@@ -90,6 +98,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 initialValue = emptySet()
             )
 
+    val checklistItems: StateFlow<List<ParentChecklistItemEntity>> =
+        repository.checklistItems.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    val checklistCheckedIdsToday: StateFlow<Set<Int>> =
+        repository.checklistChecksForDate(_ageInfo.value.dateKey)
+            .combine(_ageInfo) { checks: List<ParentChecklistCheckEntity>, _ ->
+                checks.map { it.itemId }.toSet()
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptySet()
+            )
+
     val parentsStats: StateFlow<ParentsDashboardStats> = combine(
         repository.totalStars,
         repository.learnedItems,
@@ -123,6 +149,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = ParentsDashboardStats()
     )
 
+    init {
+        viewModelScope.launch {
+            repository.ensureDefaultChecklistSeeded()
+        }
+    }
+
     fun refreshTodayInfo() {
         val fresh = AgeRoutineEngine.calculateAgeInfo()
         _ageInfo.value = fresh
@@ -155,6 +187,42 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _colorTheme.value = theme
         themePrefs.setColorTheme(theme)
         _toastBanner.value = "থিম পরিবর্তন হয়েছে: ${theme.labelBn} ${theme.emoji}"
+    }
+
+    // Parent Pocket Checklist Actions
+    fun addChecklistItem(titleBn: String, categoryBn: String) {
+        viewModelScope.launch {
+            repository.addCustomChecklistItem(titleBn, categoryBn)
+            _toastBanner.value = "নতুন চেক পয়েন্ট যোগ হয়েছে ✓"
+        }
+    }
+
+    fun toggleChecklistItem(itemId: Int) {
+        val alreadyChecked = checklistCheckedIdsToday.value.contains(itemId)
+        viewModelScope.launch {
+            repository.toggleChecklistCheck(_ageInfo.value.dateKey, itemId, alreadyChecked)
+        }
+    }
+
+    fun deleteChecklistItem(itemId: Int) {
+        viewModelScope.launch {
+            repository.deleteChecklistItem(itemId)
+        }
+    }
+
+    // Parents Retro Games Password & High Score Actions
+    fun hasGamesPassword(): Boolean = themePrefs.hasGamesPassword()
+
+    fun verifyGamesPassword(input: String): Boolean = themePrefs.verifyGamesPassword(input)
+
+    fun setGamesPassword(newPassword: String) {
+        themePrefs.setGamesPassword(newPassword)
+        _toastBanner.value = "গেম কর্নার পাসওয়ার্ড সংরক্ষিত হয়েছে 🔒"
+    }
+
+    fun submitGameScore(game: RetroGame, score: Int) {
+        val best = themePrefs.updateHighScore(game.id, score)
+        _highScores.value = _highScores.value + (game.id to best)
     }
 
     fun markLearned(subject: String, itemId: String, labelBn: String) {
