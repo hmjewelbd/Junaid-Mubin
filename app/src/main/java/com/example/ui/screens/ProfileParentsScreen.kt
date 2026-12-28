@@ -130,7 +130,7 @@ fun ProfileScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "জুনাইদের প্রোফাইল",
-            subtitleEn = "Profile, Themes & Parents Zone",
+            subtitleEn = null,
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
@@ -346,18 +346,11 @@ fun ProfileScreen(
                                     contentDescription = null,
                                     tint = cs.primary
                                 )
-                                Column {
-                                    Text(
-                                        text = if (isDarkMode) "নাইট মুড (রাতের মোড)" else "ডে মুড (দিনের মোড)",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = cs.onSurface
-                                    )
-                                    Text(
-                                        text = "চোখের আরামের জন্য ডে/নাইট বদলান",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = cs.onSurfaceVariant
-                                    )
-                                }
+                                Text(
+                                    text = if (isDarkMode) "নাইট মুড" else "ডে মুড",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = cs.onSurface
+                                )
                             }
                             Switch(
                                 checked = isDarkMode,
@@ -452,18 +445,12 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "ভয়েস গাইডেন্স (সাউন্ড)",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = cs.onSurface
-                            )
-                            Text(
-                                text = if (isMuted) "এখন বন্ধ আছে" else "সব পড়া ও কুইজে ভয়েস চালু আছে",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = cs.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = "ভয়েস গাইডেন্স",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = cs.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
                         Switch(
                             checked = !isMuted,
                             onCheckedChange = { onToggleMute() }
@@ -508,20 +495,14 @@ fun ProfileScreen(
                                 )
                             }
                         }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "বাবা-মায়ের প্রোগ্রেস ট্র্যাকার",
-                                fontFamily = BalooDa2FontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp,
-                                color = pOnContainer
-                            )
-                            Text(
-                                text = "আজকের রুটিন: ${AgeRoutineEngine.toBanglaDigits(routineCompleted)}/${AgeRoutineEngine.toBanglaDigits(routineTotal)} • বিস্তারিত দেখতে ট্যাপ করুন",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = pOnContainer.copy(alpha = 0.85f)
-                            )
-                        }
+                        Text(
+                            text = "মুবিনের অগ্রগতি",
+                            fontFamily = BalooDa2FontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp,
+                            color = pOnContainer,
+                            modifier = Modifier.weight(1f)
+                        )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
@@ -531,7 +512,7 @@ fun ProfileScreen(
                 }
             }
 
-            // 2. Directly after Progress Tracker: মুবিনের জন্য চেকলিস্ট (অভিভাবক পকেট চেকলিস্ট)
+            // 2. Directly after Progress Tracker: মুবিনের জন্য চেকলিস্ট
             item {
                 val cContainer = cs.tertiaryContainer
                 val cOnContainer = cs.onTertiaryContainer
@@ -572,20 +553,20 @@ fun ProfileScreen(
                                     )
                                 }
                             }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "মুবিনের জন্য চেকলিস্ট",
-                                    fontFamily = BalooDa2FontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp,
-                                    color = cOnContainer
-                                )
-                                Text(
-                                    text = "অভিভাবক পকেট চেকলিস্ট • আজ সম্পন্ন: ${AgeRoutineEngine.toBanglaDigits(checklistDoneCount)}/${AgeRoutineEngine.toBanglaDigits(checklistTotalCount)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cOnContainer.copy(alpha = 0.85f)
-                                )
-                            }
+                            Text(
+                                text = "মুবিনের জন্য চেকলিস্ট",
+                                fontFamily = BalooDa2FontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                color = cOnContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "${AgeRoutineEngine.toBanglaDigits(checklistDoneCount)}/${AgeRoutineEngine.toBanglaDigits(checklistTotalCount)}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = cOnContainer,
+                                fontWeight = FontWeight.Bold
+                            )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                 contentDescription = null,
@@ -605,7 +586,7 @@ fun ProfileScreen(
                 }
             }
 
-            // 3. Password-protected Parents Retro Games Corner at the VERY BOTTOM
+            // 3. Password-protected Games Corner at the VERY BOTTOM
             item {
                 val gContainer = if (extras.isDark) Color(0xFF1F2A44) else Color(0xFFE0F2FE)
                 val gOnContainer = if (extras.isDark) Color(0xFFE0F2FE) else Color(0xFF0C4A6E)
@@ -635,35 +616,29 @@ fun ProfileScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Rounded.SportsEsports,
-                                    contentDescription = "পাসওয়ার্ড সুরক্ষিত গেম কর্নার",
+                                    contentDescription = "গেম কর্ণার",
                                     tint = Color.White,
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
                         }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Lock,
-                                    contentDescription = null,
-                                    tint = gOnContainer,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = "অভিভাবক গেম কর্নার",
-                                    fontFamily = BalooDa2FontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp,
-                                    color = gOnContainer
-                                )
-                            }
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Lock,
+                                contentDescription = null,
+                                tint = gOnContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Text(
-                                text = "৫টি আনলিমিটেড অফলাইন গেম (ডাইনো, স্নেক, ব্রেকার, ফ্ল্যাপি, ২০৪৮) • পাসওয়ার্ড সুরক্ষিত",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = gOnContainer.copy(alpha = 0.85f)
+                                text = "গেম কর্ণার",
+                                fontFamily = BalooDa2FontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                color = gOnContainer
                             )
                         }
                         Icon(
@@ -735,8 +710,8 @@ fun ParentsDashboardScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
-            titleBn = "বাবা-মায়ের ড্যাশবোর্ড",
-            subtitleEn = "Parents Progress Tracker",
+            titleBn = "মুবিনের অগ্রগতি",
+            subtitleEn = null,
             onBack = onBack,
             stars = stats.totalStars,
             isMuted = isMuted,
@@ -821,14 +796,19 @@ fun ParentsDashboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(Icons.Rounded.Checklist, contentDescription = null, tint = cs.onTertiaryContainer, modifier = Modifier.size(28.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("মুবিনের জন্য চেকলিস্ট", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = cs.onTertiaryContainer)
-                            Text(
-                                "আজ সম্পন্ন: ${AgeRoutineEngine.toBanglaDigits(checklistDoneCount)}/${AgeRoutineEngine.toBanglaDigits(checklistTotalCount)} • অভিভাবক পকেট চেকলিস্ট খুলুন",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = cs.onTertiaryContainer.copy(alpha = 0.85f)
-                            )
-                        }
+                        Text(
+                            text = "মুবিনের জন্য চেকলিস্ট",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.onTertiaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "${AgeRoutineEngine.toBanglaDigits(checklistDoneCount)}/${AgeRoutineEngine.toBanglaDigits(checklistTotalCount)}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = cs.onTertiaryContainer,
+                            fontWeight = FontWeight.Bold
+                        )
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = cs.onTertiaryContainer)
                     }
                 }

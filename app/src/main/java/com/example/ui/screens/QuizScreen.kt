@@ -100,7 +100,7 @@ fun QuizHubScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "রঙিন কুইজ জোন",
-            subtitleEn = "${CuratedQuizBank.totalCuratedCount}+ Curated & Unlimited Quizzes",
+            subtitleEn = null,
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,

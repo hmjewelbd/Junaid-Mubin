@@ -154,7 +154,7 @@ fun LearnHubScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "শেখার জগৎ",
-            subtitleEn = "Learn Everything With Fun",
+            subtitleEn = null,
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
@@ -238,12 +238,7 @@ fun LearnHubScreen(
                                     )
                                 }
                             }
-                            Text(
-                                text = world.subtitleBn,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             LinearProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier

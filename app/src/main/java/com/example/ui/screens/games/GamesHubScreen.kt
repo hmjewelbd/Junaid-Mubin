@@ -200,8 +200,8 @@ fun ParentsGamesHubScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
-            titleBn = "অভিভাবক গেম কর্নার",
-            subtitleEn = if (unlocked) "5 Unlimited Offline Retro Games" else "Password Protected Zone",
+            titleBn = "গেম কর্ণার",
+            subtitleEn = null,
             onBack = onBack,
             stars = totalStars,
             isMuted = isMuted,
@@ -384,19 +384,13 @@ fun ParentsGamesHubScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "৫টি আনলিমিটেড অফলাইন গেম 🎮",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = cs.onPrimaryContainer
-                                )
-                                Text(
-                                    text = "ইন্টারনেট ছাড়াই খেলুন, হাই-স্কোর সেভ থাকবে!",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cs.onPrimaryContainer.copy(alpha = 0.85f)
-                                )
-                            }
+                            Text(
+                                text = "গেম কর্ণার 🎮",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.onPrimaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
                             TextButton(
                                 onClick = { showChangePasswordDialog = true },
                                 modifier = Modifier.testTag("change_games_password_button")
@@ -446,25 +440,20 @@ fun ParentsGamesHubScreen(
                                     Text(text = game.emoji, fontSize = 32.sp)
                                 }
                             }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = "${game.titleBn} (${game.titleEn})",
+                                    text = game.titleBn,
                                     fontFamily = BalooDa2FontFamily,
                                     fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 19.sp,
+                                    fontSize = 20.sp,
                                     color = textAccent
-                                )
-                                Text(
-                                    text = game.subtitleBn,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cs.onSurface
                                 )
                                 Surface(
                                     shape = RoundedCornerShape(50.dp),
                                     color = cs.surface
                                 ) {
                                     Text(
-                                        text = "সর্বোচ্চ স্কোর: ${AgeRoutineEngine.toBanglaDigits(best)}",
+                                        text = "সেরা স্কোর: ${AgeRoutineEngine.toBanglaDigits(best)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = textAccent,
                                         fontWeight = FontWeight.Bold,

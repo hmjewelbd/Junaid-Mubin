@@ -99,7 +99,7 @@ fun HomeScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "জুনাইদ মুবিন",
-            subtitleEn = "Junaid Mubin • ${extras.colorTheme.labelBn}",
+            subtitleEn = null,
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,

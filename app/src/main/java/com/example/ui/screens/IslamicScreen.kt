@@ -74,7 +74,7 @@ fun IslamicHubScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "দোয়া ও ইসলামি আদব",
-            subtitleEn = "Daily Duas & Islamic Manners",
+            subtitleEn = null,
             onBack = onBack,
             stars = totalStars,
             isMuted = isMuted,

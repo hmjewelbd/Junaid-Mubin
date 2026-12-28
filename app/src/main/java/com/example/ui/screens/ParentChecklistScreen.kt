@@ -78,7 +78,7 @@ fun ParentChecklistScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "মুবিনের জন্য চেকলিস্ট",
-            subtitleEn = "অভিভাবক পকেট চেকলিস্ট",
+            subtitleEn = null,
             onBack = onBack,
             stars = totalStars,
             isMuted = isMuted,
@@ -134,11 +134,6 @@ fun ParentChecklistScreen(
                                 .clip(RoundedCornerShape(10.dp)),
                             color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.surface
-                        )
-                        Text(
-                            text = "জুনাইদ মুবিনের দৈনন্দিন যত্ন, পড়া ও মানসিক স্বাস্থ্যের প্রতিদিনের চেকলিস্ট",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
