@@ -21,11 +21,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Cake
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MilitaryTech
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrendingUp
+import com.example.data.local.AppColorTheme
+import com.example.ui.theme.LocalKidsThemeExtras
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,10 +98,15 @@ fun ProfileScreen(
     routineCompleted: Int,
     routineTotal: Int,
     isMuted: Boolean,
+    isDarkMode: Boolean,
+    selectedTheme: AppColorTheme,
+    onToggleDarkMode: () -> Unit,
+    onSelectTheme: (AppColorTheme) -> Unit,
     onToggleMute: () -> Unit,
     onOpenParentsDashboard: () -> Unit,
     onSpeak: (String) -> Unit
 ) {
+    val extras = LocalKidsThemeExtras.current
     var showParentalGate by remember { mutableStateOf(false) }
 
     if (showParentalGate) {
@@ -118,11 +129,12 @@ fun ProfileScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "জুনাইদের প্রোফাইল",
-            subtitleEn = "Profile & Parents Zone",
+            subtitleEn = "Profile, Themes & Parents Zone",
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = CoralRed
+            onToggleDarkMode = onToggleDarkMode,
+            accentColor = MaterialTheme.colorScheme.primary
         )
 
         LazyColumn(
@@ -141,7 +153,14 @@ fun ProfileScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(SunnyAmberSoft, Color.White)))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.primaryContainer,
+                                        MaterialTheme.colorScheme.surface
+                                    )
+                                )
+                            )
                             .padding(22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -271,12 +290,125 @@ fun ProfileScreen(
                 }
             }
 
+            // Day/Night Mode & 5 App-Wide Color Themes Card
+            item {
+                Surface(
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                    shadowElevation = 3.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isDarkMode) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Column {
+                                    Text(
+                                        text = if (isDarkMode) "নাইট মুড (রাতের মোড)" else "ডে মুড (দিনের মোড)",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(
+                                        text = "চোখের আরামের জন্য ডে/নাইট বদলান",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = isDarkMode,
+                                onCheckedChange = { onToggleDarkMode() }
+                            )
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Palette,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = "পছন্দের কালার থিম বেছে নাও 🎨",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppColorTheme.entries.forEach { theme ->
+                                val isSelected = theme == selectedTheme
+                                BounceSurface(
+                                    onClick = { onSelectTheme(theme) },
+                                    color = if (isSelected) Color(theme.swatchHex).copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = BorderStroke(
+                                        width = if (isSelected) 2.5.dp else 1.dp,
+                                        color = if (isSelected) Color(theme.swatchHex) else Color.Transparent
+                                    ),
+                                    shape = RoundedCornerShape(18.dp),
+                                    shadowElevation = if (isSelected) 4.dp else 0.dp,
+                                    testTag = "theme_swatch_${theme.id}",
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 2.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = Color(theme.swatchHex),
+                                                modifier = Modifier.size(30.dp)
+                                            ) {}
+                                            if (isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.CheckCircle,
+                                                    contentDescription = "নির্বাচিত",
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = theme.labelBn.substringBefore(" "),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Voice Guidance Toggle Row
             item {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.5.dp, Color(0xFFF1DEC4)),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.5.dp, extras.subtleBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

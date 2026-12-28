@@ -36,6 +36,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
@@ -80,6 +82,7 @@ import com.example.R
 import com.example.data.age.AgeRoutineEngine
 import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.CoralRed
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SunnyAmber
@@ -225,8 +228,12 @@ fun KidsTopBar(
     stars: Int,
     isMuted: Boolean,
     onToggleMute: () -> Unit,
-    accentColor: Color = CoralRed
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    onToggleDarkMode: (() -> Unit)? = null
 ) {
+    val extras = LocalKidsThemeExtras.current
+    val effectiveAccent = if (extras.isDark) MaterialTheme.colorScheme.primary else accentColor
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -245,20 +252,20 @@ fun KidsTopBar(
                         .size(48.dp)
                         .testTag("back_button"),
                     shape = CircleShape,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 3.dp,
-                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.25f))
+                    border = BorderStroke(1.5.dp, effectiveAccent.copy(alpha = 0.3f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back),
-                            tint = accentColor,
+                            tint = effectiveAccent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
             }
             Column {
                 Text(
@@ -272,7 +279,7 @@ fun KidsTopBar(
                     Text(
                         text = subtitleEn,
                         style = MaterialTheme.typography.labelSmall,
-                        color = accentColor,
+                        color = effectiveAccent,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
@@ -281,24 +288,50 @@ fun KidsTopBar(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             StarBadge(stars = stars)
+            if (onToggleDarkMode != null) {
+                IconButton(
+                    onClick = onToggleDarkMode,
+                    modifier = Modifier.testTag("dark_mode_toggle_button")
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (extras.isDark) Color(0xFF334155) else SunnyAmberSoft,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (extras.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = if (extras.isDark) "ডে মুড চালু করুন" else "নাইট মুড চালু করুন",
+                                tint = if (extras.isDark) SunnyAmber else SunnyAmberDeep,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
             IconButton(
                 onClick = onToggleMute,
                 modifier = Modifier.testTag("mute_toggle_button")
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = if (isMuted) Color(0xFFFEE2E2) else Color(0xFFD1FAE5),
-                    modifier = Modifier.size(40.dp)
+                    color = when {
+                        isMuted && extras.isDark -> Color(0xFF4E1D24)
+                        isMuted -> Color(0xFFFEE2E2)
+                        extras.isDark -> Color(0xFF0D3E2E)
+                        else -> Color(0xFFD1FAE5)
+                    },
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                             contentDescription = if (isMuted) stringResource(R.string.cd_sound_off) else stringResource(R.string.cd_sound_on),
                             tint = if (isMuted) CoralRed else MintEmerald,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }

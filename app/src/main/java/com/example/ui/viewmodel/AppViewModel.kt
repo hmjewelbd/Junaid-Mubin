@@ -5,12 +5,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.KidsVoiceManager
 import com.example.data.age.AgeRoutineEngine
+import com.example.data.local.AppColorTheme
 import com.example.data.local.JunaidDatabase
 import com.example.data.local.LearnedItemEntity
 import com.example.data.local.ProgressRepository
 import com.example.data.local.QuizResultEntity
 import com.example.data.local.RoutineCompletionEntity
 import com.example.data.local.StarEventEntity
+import com.example.data.local.ThemePreferences
 import com.example.data.model.AgeInfo
 import com.example.data.model.DailyRoutineTask
 import com.example.data.model.QuizTopic
@@ -40,7 +42,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = JunaidDatabase.getInstance(application)
     private val repository = ProgressRepository(database.progressDao())
+    private val themePrefs = ThemePreferences(application)
     val voiceManager = KidsVoiceManager(application)
+
+    private val _isDarkMode = MutableStateFlow(themePrefs.isDarkMode())
+    val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
+
+    private val _colorTheme = MutableStateFlow(themePrefs.getColorTheme())
+    val colorTheme: StateFlow<AppColorTheme> = _colorTheme.asStateFlow()
 
     private val _ageInfo = MutableStateFlow(AgeRoutineEngine.calculateAgeInfo())
     val ageInfo: StateFlow<AgeInfo> = _ageInfo.asStateFlow()
@@ -134,6 +143,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleMute() {
         voiceManager.toggleMute()
+    }
+
+    fun toggleDarkMode() {
+        val next = !_isDarkMode.value
+        _isDarkMode.value = next
+        themePrefs.setDarkMode(next)
+    }
+
+    fun selectColorTheme(theme: AppColorTheme) {
+        _colorTheme.value = theme
+        themePrefs.setColorTheme(theme)
+        _toastBanner.value = "থিম পরিবর্তন হয়েছে: ${theme.labelBn} ${theme.emoji}"
     }
 
     fun markLearned(subject: String, itemId: String, labelBn: String) {

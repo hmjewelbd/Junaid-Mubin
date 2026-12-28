@@ -146,19 +146,26 @@ fun WordMeaningScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(Color.White, TangerineSoft)))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.surface,
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    )
+                                )
+                            )
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(50.dp),
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.surface
                         ) {
                             Text(
                                 text = item.category,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Tangerine,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                             )
@@ -166,7 +173,7 @@ fun WordMeaningScreen(
 
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 4.dp,
                             modifier = Modifier.size(110.dp)
                         ) {
@@ -180,7 +187,7 @@ fun WordMeaningScreen(
                             fontFamily = FredokaFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 40.sp,
-                            color = Tangerine
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = "উচ্চারণ: ${item.pronunciationBn}",
@@ -191,7 +198,7 @@ fun WordMeaningScreen(
                         if (revealMeaning) {
                             Surface(
                                 shape = RoundedCornerShape(22.dp),
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.surface,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(

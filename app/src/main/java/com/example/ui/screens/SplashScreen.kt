@@ -55,6 +55,7 @@ import com.example.ui.theme.BalooDa2FontFamily
 import com.example.ui.theme.CoralRed
 import com.example.ui.theme.CoralRedDeep
 import com.example.ui.theme.FredokaFontFamily
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SunnyAmber
@@ -101,15 +102,16 @@ fun SplashScreen(
         onContinue()
     }
 
+    val extras = LocalKidsThemeExtras.current
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFFFFF4D6),
-                        Color(0xFFFFFBF2),
-                        Color(0xFFE0F2FE)
+                        extras.splashTop,
+                        extras.splashMid,
+                        extras.splashBottom
                     )
                 )
             )
@@ -198,8 +200,8 @@ fun SplashScreen(
 
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = Color.White.copy(alpha = 0.92f),
-                    border = BorderStroke(2.dp, SunnyAmber),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)),
                     shadowElevation = 3.dp
                 ) {
                     Column(
@@ -209,7 +211,7 @@ fun SplashScreen(
                         Text(
                             text = "খেলায় খেলায় শেখার আনন্দের জগৎ!",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MintEmerald,
+                            color = MaterialTheme.colorScheme.tertiary,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
@@ -217,7 +219,7 @@ fun SplashScreen(
                         Text(
                             text = "বয়স: ${ageInfo.formattedBanglaAge}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = SunnyAmberDeep,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center
                         )
@@ -229,8 +231,8 @@ fun SplashScreen(
 
             BounceSurface(
                 onClick = onContinue,
-                color = CoralRed,
-                contentColor = Color.White,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(50.dp),
                 shadowElevation = 8.dp,
                 testTag = "splash_start_button",

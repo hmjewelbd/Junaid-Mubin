@@ -37,6 +37,16 @@ object IslamicContent {
             whenToReadBn = "খাওয়া শেষ হলেই"
         ),
         DuaItem(
+            id = "dua_eat_forgot",
+            titleBn = "খাওয়ার শুরুতে বিসমিল্লাহ ভুলে গেলে",
+            arabic = "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ",
+            pronunciationBn = "বিসমিল্লাহি আওয়ালাহু ওয়া আখিরাহু",
+            meaningBn = "এর শুরুতে এবং শেষে আল্লাহর নামে।",
+            meaningEn = "In the name of Allah at the beginning and the end.",
+            emoji = "🙏",
+            whenToReadBn = "খাওয়ার মাঝখানে মনে পড়লেই"
+        ),
+        DuaItem(
             id = "dua_knowledge",
             titleBn = "জ্ঞান বৃদ্ধির দোয়া",
             arabic = "رَبِّ زِدْنِي عِلْمًا",
@@ -87,6 +97,36 @@ object IslamicContent {
             whenToReadBn = "বাইরে খেলতে বা স্কুলে যাওয়ার সময়"
         ),
         DuaItem(
+            id = "dua_home_in",
+            titleBn = "বাড়িতে প্রবেশের দোয়া",
+            arabic = "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلَجِ وَخَيْرَ الْمَخْرَجِ",
+            pronunciationBn = "আল্লাহুম্মা ইন্নী আসআলুকা খাইরাল মাওলাজি ওয়া খাইরাল মাখরাজি",
+            meaningBn = "হে আল্লাহ! আমি আপনার কাছে কল্যাণময় প্রবেশ ও কল্যাণময় প্রস্থান চাই।",
+            meaningEn = "O Allah, I ask You for the best entering and the best exiting.",
+            emoji = "🏠",
+            whenToReadBn = "বাড়িতে ঢুকে সালাম দিয়ে"
+        ),
+        DuaItem(
+            id = "dua_toilet_in",
+            titleBn = "ওয়াশরুমে প্রবেশের দোয়া",
+            arabic = "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+            pronunciationBn = "আল্লাহুম্মা ইন্নী আউযু বিকা মিনাল খুবুসি ওয়াল খাবায়িস",
+            meaningBn = "হে আল্লাহ! আমি সব খারাপ ও অপবিত্রতা থেকে আপনার আশ্রয় চাই।",
+            meaningEn = "O Allah, I seek refuge in You from all evil.",
+            emoji = "🚿",
+            whenToReadBn = "বাম পা দিয়ে ওয়াশরুমে ঢোকার আগে"
+        ),
+        DuaItem(
+            id = "dua_toilet_out",
+            titleBn = "ওয়াশরুম থেকে বের হওয়ার দোয়া",
+            arabic = "غُفْرَانَكَ",
+            pronunciationBn = "গুফরানাকা",
+            meaningBn = "হে আল্লাহ! আমি আপনার ক্ষমা প্রার্থনা করছি।",
+            meaningEn = "I seek Your forgiveness, O Allah.",
+            emoji = "🧼",
+            whenToReadBn = "ডান পা দিয়ে বের হয়ে"
+        ),
+        DuaItem(
             id = "dua_salam",
             titleBn = "সালাম দেওয়া",
             arabic = "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
@@ -125,6 +165,86 @@ object IslamicContent {
             meaningEn = "O Allah, bless it for us and give us more of it.",
             emoji = "🥛",
             whenToReadBn = "মিষ্টি দুধ পান করার আগে"
+        ),
+        DuaItem(
+            id = "dua_mirror",
+            titleBn = "আয়না দেখার দোয়া",
+            arabic = "اللَّهُمَّ أَنْتَ حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي",
+            pronunciationBn = "আল্লাহুম্মা আনতা হাসসানতা খালকী ফাহাসসিন খুলুকী",
+            meaningBn = "হে আল্লাহ! আপনি যেমন আমার চেহারা সুন্দর করেছেন, আমার চরিত্রও সুন্দর করে দিন।",
+            meaningEn = "O Allah, as You made my appearance good, make my character good too.",
+            emoji = "🪞",
+            whenToReadBn = "আয়নায় নিজের সুন্দর মুখ দেখে"
+        ),
+        DuaItem(
+            id = "dua_rain",
+            titleBn = "বৃষ্টির দোয়া",
+            arabic = "اللَّهُمَّ صَيِّبًا نَافِعًا",
+            pronunciationBn = "আল্লাহুম্মা সাইয়িবান নাফিআ",
+            meaningBn = "হে আল্লাহ! আমাদের জন্য উপকারী বৃষ্টি বর্ষণ করুন।",
+            meaningEn = "O Allah, make it a beneficial rain.",
+            emoji = "🌧️",
+            whenToReadBn = "আকাশ থেকে বৃষ্টি নামলে"
+        ),
+        DuaItem(
+            id = "dua_travel",
+            titleBn = "যানবাহনে ওঠার দোয়া",
+            arabic = "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ",
+            pronunciationBn = "সুবহানাল্লাযী সাখখারা লানা হাযা ওয়া মা কুন্না লাহু মুকরিনীন",
+            meaningBn = "পবিত্র সেই আল্লাহ যিনি এটি আমাদের জন্য বশীভূত করে দিয়েছেন।",
+            meaningEn = "Glory be to Him who has placed this vehicle at our service.",
+            emoji = "🚗",
+            whenToReadBn = "গাড়ি, বাস বা নৌকায় উঠে"
+        ),
+        DuaItem(
+            id = "dua_mosque_in",
+            titleBn = "মসজিদে প্রবেশের দোয়া",
+            arabic = "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+            pronunciationBn = "আল্লাহুম্মাফতাহ লী আবওয়াবা রাহমাতিক",
+            meaningBn = "হে আল্লাহ! আমার জন্য আপনার রহমতের দরজা খুলে দিন।",
+            meaningEn = "O Allah, open for me the doors of Your mercy.",
+            emoji = "🕌",
+            whenToReadBn = "ডান পা দিয়ে মসজিদে ঢুকে"
+        ),
+        DuaItem(
+            id = "dua_mosque_out",
+            titleBn = "মসজিদ থেকে বের হওয়ার দোয়া",
+            arabic = "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+            pronunciationBn = "আল্লাহুম্মা ইন্নী আসআলুকা মিন ফাদলিক",
+            meaningBn = "হে আল্লাহ! আমি আপনার অনুগ্রহ প্রার্থনা করছি।",
+            meaningEn = "O Allah, I ask You from Your bounty.",
+            emoji = "🌟",
+            whenToReadBn = "বাম পা দিয়ে মসজিদ থেকে বের হয়ে"
+        ),
+        DuaItem(
+            id = "dua_new_clothes",
+            titleBn = "নতুন জামা পরার দোয়া",
+            arabic = "الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَٰذَا",
+            pronunciationBn = "আলহামদুলিল্লাহিল্লাযী কাসানী হাযা",
+            meaningBn = "সব প্রশংসা আল্লাহর, যিনি আমাকে এই সুন্দর পোশাক পরালেন।",
+            meaningEn = "All praise is for Allah who clothed me with this.",
+            emoji = "👕",
+            whenToReadBn = "নতুন জামা বা ঈদের কাপড় পরলে"
+        ),
+        DuaItem(
+            id = "dua_anger",
+            titleBn = "রাগ বা ভয় লাগলে",
+            arabic = "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+            pronunciationBn = "আউযু বিল্লাহি মিনাশ শাইতানির রাজীম",
+            meaningBn = "আমি বিতাড়িত শয়তান থেকে আল্লাহর আশ্রয় চাইছি।",
+            meaningEn = "I seek refuge in Allah from the accursed Shaytan.",
+            emoji = "🕊️",
+            whenToReadBn = "রাগ উঠে গেলে বা ভয় লাগলে"
+        ),
+        DuaItem(
+            id = "dua_istighfar",
+            titleBn = "ছোট্ট ইস্তেগফার (ক্ষমা চাওয়া)",
+            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ",
+            pronunciationBn = "আস্তাগফিরুল্লাহাল আযীম",
+            meaningBn = "আমি মহান আল্লাহর কাছে ক্ষমা প্রার্থনা করছি।",
+            meaningEn = "I seek forgiveness from Allah, the Almighty.",
+            emoji = "💚",
+            whenToReadBn = "ভুল হয়ে গেলে বা সবসময়"
         )
     )
 
@@ -236,6 +356,114 @@ object IslamicContent {
             storyTipBn = "ভালো ঘুম তোমাকে দিনভর চটপটে ও বুদ্ধিমান রাখে।",
             emoji = "🌟",
             badgeBn = "সুস্থতার আদব"
+        ),
+        AdabItem(
+            id = "adab_drink_water",
+            titleBn = "বসে ৩ শ্বাসে পানি পান",
+            titleEn = "Drink Water Sitting Down",
+            ruleBn = "দাঁড়িয়ে নয়, বসে বিসমিল্লাহ বলে ৩ চুমুকে ধীরে ধীরে পানি পান করো।",
+            storyTipBn = "এটি আমাদের প্রিয় নবীজি (সা.)-এর সুন্দর সুন্নত!",
+            emoji = "💧",
+            badgeBn = "পানির আদব"
+        ),
+        AdabItem(
+            id = "adab_sneeze_yawn",
+            titleBn = "হাঁচি ও হাই তোলার আদব",
+            titleEn = "Cover Mouth When Sneezing",
+            ruleBn = "হাঁচি বা হাই এলে মুখে হাত/রুমাল দাও, হাঁচির পর আলহামদুলিল্লাহ বলো।",
+            storyTipBn = "এতে অন্য বন্ধুদের অসুখ ছড়ায় না এবং তুমি ভদ্র দেখাও।",
+            emoji = "🤧",
+            badgeBn = "স্বাস্থ্য আদব"
+        ),
+        AdabItem(
+            id = "adab_listen_quiet",
+            titleBn = "কথার মাঝে বাধা না দেওয়া",
+            titleEn = "Do Not Interrupt",
+            ruleBn = "বড়রা কথা বললে মনোযোগ দিয়ে শোনো, মাঝখানে চিৎকার করে কথা বলো না।",
+            storyTipBn = "আগে শোনা, তারপর সুন্দর করে বলা হলো বুদ্ধিমানের কাজ।",
+            emoji = "👂",
+            badgeBn = "কথার আদব"
+        ),
+        AdabItem(
+            id = "adab_no_waste_food",
+            titleBn = "খাবার ও পানি অপচয় না করা",
+            titleEn = "Never Waste Food or Water",
+            ruleBn = "থালায় যতটুকু খেতে পারবে ততটুকুই নাও এবং ব্রাশ করার সময় কল বন্ধ রাখো।",
+            storyTipBn = "আল্লাহ অপচয়কারীকে পছন্দ করেন না।",
+            emoji = "🍚",
+            badgeBn = "শুকরিয়ার আদব"
+        ),
+        AdabItem(
+            id = "adab_anger_control",
+            titleBn = "রাগ নিয়ন্ত্রণ করা",
+            titleEn = "Control Your Anger",
+            ruleBn = "রাগ উঠলে জোরে চিৎকার না করে আউযুবিল্লাহ পড়ো, পানি খাও ও শান্ত হয়ে বসো।",
+            storyTipBn = "যে রাগ সামলাতে পারে, সেই আসল শক্তিশালী ও হিরো!",
+            emoji = "🕊️",
+            badgeBn = "ধৈর্যের আদব"
+        ),
+        AdabItem(
+            id = "adab_books_respect",
+            titleBn = "বই ও কুরআনের আদব",
+            titleEn = "Respect Books & Quran",
+            ruleBn = "কুরআন ও পড়ার বই কখনো মাটিতে রেখো না, পাতা ছিঁড়ো না ও গুছিয়ে রাখো।",
+            storyTipBn = "বই হলো আমাদের সবচেয়ে ভালো বন্ধু।",
+            emoji = "📚",
+            badgeBn = "পড়ার আদব"
+        ),
+        AdabItem(
+            id = "adab_neighbors",
+            titleBn = "প্রতিবেশীর সাথে ভালো ব্যবহার",
+            titleEn = "Be Kind to Neighbors",
+            ruleBn = "পাশের বাসার সবাইকে সালাম দাও, জোরে শব্দ করে কষ্ট দিও না।",
+            storyTipBn = "ভালো প্রতিবেশী হলে সবার জীবন আনন্দে ভরে ওঠে।",
+            emoji = "🏡",
+            badgeBn = "সমাজের আদব"
+        ),
+        AdabItem(
+            id = "adab_self_work",
+            titleBn = "নিজের কাজ নিজে করা",
+            titleEn = "Do Your Own Tasks",
+            ruleBn = "খেলনা, জুতা ও কাপড় নির্দিষ্ট জায়গায় নিজের হাতেই গুছিয়ে রাখো।",
+            storyTipBn = "ছোট থেকেই স্বাবলম্বী হলে মা-বাবা অনেক খুশি হন!",
+            emoji = "🎒",
+            badgeBn = "স্মার্ট আদব"
+        ),
+        AdabItem(
+            id = "adab_no_mock",
+            titleBn = "কাউকে নিয়ে ঠাট্টা না করা",
+            titleEn = "Never Tease Others",
+            ruleBn = "কোনো বন্ধুর নাম বিকৃত করো না বা কাউকে দেখে হেসো না।",
+            storyTipBn = "মিষ্টি কথা বলা হলো একটি বড় সদকা বা দান!",
+            emoji = "💛",
+            badgeBn = "দয়ার আদব"
+        ),
+        AdabItem(
+            id = "adab_soft_voice",
+            titleBn = "নরম ও মিষ্টি সুরে কথা",
+            titleEn = "Speak Softly",
+            ruleBn = "ঘরে বা বাইরে চিৎকার করে কথা বলো না, সবসময় শান্ত ও ভদ্র কণ্ঠে বলো।",
+            storyTipBn = "সবার সাথে মিষ্টি করে কথা বললে সবাই তোমাকে ভালোবাসবে।",
+            emoji = "🎶",
+            badgeBn = "আচরণের আদব"
+        ),
+        AdabItem(
+            id = "adab_greet_guests",
+            titleBn = "মেহমানকে সম্মান করা",
+            titleEn = "Welcome Guests Warmly",
+            ruleBn = "বাসায় মেহমান এলে হাসিমুখে সালাম দাও ও পানি দিতে সাহায্য করো।",
+            storyTipBn = "মেহমান আল্লাহর রহমত নিয়ে আসেন।",
+            emoji = "🫖",
+            badgeBn = "অতিথির আদব"
+        ),
+        AdabItem(
+            id = "adab_thankful_heart",
+            titleBn = "প্রতিদিন আলহামদুলিল্লাহ বলা",
+            titleEn = "Always Be Grateful",
+            ruleBn = "ভালো কিছু পেলেই বা সুস্থ থাকলেই বলো: আলহামদুলিল্লাহ।",
+            storyTipBn = "কৃতজ্ঞ হলে আল্লাহ আরও অনেক সুন্দর নেয়ামত দান করেন।",
+            emoji = "🤲",
+            badgeBn = "ইমানি আদব"
         )
     )
 }

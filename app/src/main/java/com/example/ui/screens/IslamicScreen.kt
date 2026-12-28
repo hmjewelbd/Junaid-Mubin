@@ -47,6 +47,7 @@ import com.example.ui.components.KidsTopBar
 import com.example.ui.components.SpeakPillButton
 import com.example.ui.theme.ArabicFontFamily
 import com.example.ui.theme.BalooDa2FontFamily
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.MintEmeraldSoft
@@ -68,6 +69,7 @@ fun IslamicHubScreen(
     onStartIslamicQuiz: (QuizTopic) -> Unit
 ) {
     var tab by remember { mutableIntStateOf(initialTab) } // 0 = Duas, 1 = Adab
+    val extras = LocalKidsThemeExtras.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
@@ -136,10 +138,11 @@ fun IslamicHubScreen(
             ) {
                 items(IslamicContent.dailyDuas, key = { it.id }) { dua ->
                     val done = learnedKeys.contains("dua:${dua.id}")
+                    val cardAccent = if (extras.isDark) MaterialTheme.colorScheme.tertiary else MintEmeraldDeep
                     Surface(
                         shape = RoundedCornerShape(28.dp),
                         shadowElevation = 4.dp,
-                        border = BorderStroke(2.dp, if (done) MintEmerald else MintEmerald.copy(alpha = 0.3f)),
+                        border = BorderStroke(2.dp, if (done) MintEmerald else cardAccent.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -147,7 +150,10 @@ fun IslamicHubScreen(
                                 .fillMaxWidth()
                                 .background(
                                     Brush.verticalGradient(
-                                        listOf(Color.White, if (done) MintEmeraldSoft else Color(0xFFF0FDF4))
+                                        listOf(
+                                            MaterialTheme.colorScheme.surface,
+                                            if (done) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                                        )
                                     )
                                 )
                                 .padding(18.dp),
@@ -159,7 +165,7 @@ fun IslamicHubScreen(
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = MintEmeraldSoft,
+                                    color = MaterialTheme.colorScheme.tertiaryContainer,
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -172,7 +178,7 @@ fun IslamicHubScreen(
                                         fontFamily = BalooDa2FontFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 20.sp,
-                                        color = MintEmeraldDeep
+                                        color = cardAccent
                                     )
                                     Text(
                                         text = "কখন পড়বে: ${dua.whenToReadBn}",
@@ -184,7 +190,7 @@ fun IslamicHubScreen(
 
                             Surface(
                                 shape = RoundedCornerShape(18.dp),
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.surface,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
@@ -193,7 +199,7 @@ fun IslamicHubScreen(
                                     fontSize = 28.sp,
                                     lineHeight = 44.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = MintEmeraldDeep,
+                                    color = cardAccent,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(14.dp)
                                 )
@@ -259,12 +265,13 @@ fun IslamicHubScreen(
             ) {
                 items(IslamicContent.islamicAdabList, key = { it.id }) { adab ->
                     val done = learnedKeys.contains("adab:${adab.id}")
+                    val cardAccent = if (extras.isDark) MaterialTheme.colorScheme.tertiary else MintEmeraldDeep
                     BounceSurface(
                         onClick = {
                             onSpeakBn("${adab.titleBn}। ${adab.ruleBn} ${adab.storyTipBn}")
                             onMarkLearned("adab", adab.id, "আদব: ${adab.titleBn}")
                         },
-                        color = if (done) MintEmeraldSoft else Color.White,
+                        color = if (done) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface,
                         border = BorderStroke(2.dp, if (done) MintEmerald else SunnyAmber.copy(alpha = 0.5f)),
                         shape = RoundedCornerShape(26.dp),
                         shadowElevation = 3.dp
@@ -281,7 +288,7 @@ fun IslamicHubScreen(
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = SunnyAmberSoft,
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
                                     modifier = Modifier.size(58.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -291,12 +298,12 @@ fun IslamicHubScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Surface(
                                         shape = RoundedCornerShape(50.dp),
-                                        color = MintEmeraldSoft
+                                        color = MaterialTheme.colorScheme.tertiaryContainer
                                     ) {
                                         Text(
                                             text = adab.badgeBn,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MintEmeraldDeep,
+                                            color = cardAccent,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                         )
@@ -306,7 +313,7 @@ fun IslamicHubScreen(
                                         fontFamily = BalooDa2FontFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 21.sp,
-                                        color = MintEmeraldDeep
+                                        color = cardAccent
                                     )
                                     Text(
                                         text = adab.titleEn,
@@ -318,7 +325,7 @@ fun IslamicHubScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = "শেখা হয়েছে",
-                                        tint = MintEmeraldDeep,
+                                        tint = cardAccent,
                                         modifier = Modifier.size(28.dp)
                                     )
                                 }
@@ -330,13 +337,13 @@ fun IslamicHubScreen(
                             )
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = SunnyAmberSoft,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = "💡 সুন্দর কথা: ${adab.storyTipBn}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = SunnyAmberDeep,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(10.dp)
                                 )

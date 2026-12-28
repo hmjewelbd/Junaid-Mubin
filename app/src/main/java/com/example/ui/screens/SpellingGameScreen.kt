@@ -144,14 +144,14 @@ fun SpellingGameScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.White, BerryPurpleSoft)))
+                        .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primaryContainer)))
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.surface,
                         shadowElevation = 4.dp,
                         modifier = Modifier.size(102.dp)
                     ) {
@@ -189,7 +189,7 @@ fun SpellingGameScreen(
                             status == true -> MintEmerald
                             status == false -> CoralRed
                             chosen != null -> BerryPurple
-                            else -> Color.White
+                            else -> MaterialTheme.colorScheme.surface
                         },
                         border = BorderStroke(
                             width = 2.5.dp,
@@ -256,7 +256,7 @@ fun SpellingGameScreen(
                                 }
                             }
                         },
-                        color = if (used) Color(0xFFE5E7EB) else Color.White,
+                        color = if (used) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
                         contentColor = if (used) Color.Gray else BerryPurpleDeep,
                         border = BorderStroke(2.dp, if (used) Color.Transparent else BerryPurple),
                         shape = RoundedCornerShape(18.dp),
@@ -287,7 +287,7 @@ fun SpellingGameScreen(
                             status = null
                         }
                     },
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.5.dp, BerryPurple.copy(alpha = 0.4f)),
                     shape = RoundedCornerShape(50.dp),
                     modifier = Modifier.height(48.dp)

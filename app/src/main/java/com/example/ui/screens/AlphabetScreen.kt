@@ -145,7 +145,7 @@ fun BanglaAlphabetScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.White, CoralRedSoft)))
+                        .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primaryContainer)))
                         .padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -165,7 +165,7 @@ fun BanglaAlphabetScreen(
                         )
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 4.dp,
                             modifier = Modifier.size(104.dp)
                         ) {
@@ -256,7 +256,7 @@ fun BanglaAlphabetScreen(
                     color = when {
                         selected -> CoralRed
                         done -> MintEmeraldSoft
-                        else -> Color.White
+                        else -> MaterialTheme.colorScheme.surface
                     },
                     contentColor = if (selected) Color.White else CoralRedDeep,
                     border = BorderStroke(
@@ -323,7 +323,7 @@ fun EnglishAlphabetScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.White, SkyBlueSoft)))
+                        .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.secondaryContainer)))
                         .padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -341,7 +341,7 @@ fun EnglishAlphabetScreen(
                         )
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 4.dp,
                             modifier = Modifier.size(104.dp)
                         ) {
@@ -425,7 +425,7 @@ fun EnglishAlphabetScreen(
                     color = when {
                         selected -> SkyBlue
                         done -> MintEmeraldSoft
-                        else -> Color.White
+                        else -> MaterialTheme.colorScheme.surface
                     },
                     contentColor = if (selected) Color.White else SkyBlueDeep,
                     border = BorderStroke(
@@ -492,7 +492,7 @@ fun ArabicAlphabetScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.White, MintEmeraldSoft)))
+                        .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.tertiaryContainer)))
                         .padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -512,7 +512,7 @@ fun ArabicAlphabetScreen(
                         )
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 4.dp,
                             modifier = Modifier.size(104.dp)
                         ) {
@@ -597,7 +597,7 @@ fun ArabicAlphabetScreen(
                     color = when {
                         selected -> MintEmerald
                         done -> SunnyAmberSoft
-                        else -> Color.White
+                        else -> MaterialTheme.colorScheme.surface
                     },
                     contentColor = if (selected) Color.White else MintEmeraldDeep,
                     border = BorderStroke(

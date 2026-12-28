@@ -77,15 +77,8 @@ import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BerryPurpleSoft
 import com.example.ui.theme.CoralRed
 import com.example.ui.theme.CoralRedSoft
-import com.example.ui.theme.CreamBackground
 import com.example.ui.theme.JunaidMubinTheme
-import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
-import com.example.ui.theme.MintEmeraldSoft
-import com.example.ui.theme.SkyBlue
-import com.example.ui.theme.SkyBlueSoft
-import com.example.ui.theme.SunnyAmber
-import com.example.ui.theme.SunnyAmberSoft
 import com.example.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
 
@@ -94,8 +87,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            JunaidMubinTheme {
-                JunaidMubinApp()
+            val vm: AppViewModel = viewModel()
+            val isDarkMode by vm.isDarkMode.collectAsStateWithLifecycle()
+            val colorTheme by vm.colorTheme.collectAsStateWithLifecycle()
+            JunaidMubinTheme(darkTheme = isDarkMode, colorTheme = colorTheme) {
+                JunaidMubinApp(vm = vm)
             }
         }
     }
@@ -110,6 +106,8 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
     val learnedKeys by vm.learnedItemKeys.collectAsStateWithLifecycle()
     val parentsStats by vm.parentsStats.collectAsStateWithLifecycle()
     val isMuted by vm.isMuted.collectAsStateWithLifecycle()
+    val isDarkMode by vm.isDarkMode.collectAsStateWithLifecycle()
+    val colorTheme by vm.colorTheme.collectAsStateWithLifecycle()
     val confettiKey by vm.confettiTrigger.collectAsStateWithLifecycle()
     val toastBanner by vm.toastBanner.collectAsStateWithLifecycle()
 
@@ -170,7 +168,7 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
             )
         } else {
             Scaffold(
-                containerColor = CreamBackground,
+                containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
                     if (currentScreen is AppScreen.MainTabs) {
@@ -208,6 +206,7 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
                                         totalStars = totalStars,
                                         isMuted = isMuted,
                                         onToggleMute = { vm.toggleMute() },
+                                        onToggleDarkMode = { vm.toggleDarkMode() },
                                         onSpeak = { vm.voiceManager.speakBangla(it) },
                                         onToggleRoutineTask = { vm.toggleRoutineTask(it) },
                                         onNavigate = { pushScreen(it) }
@@ -243,6 +242,10 @@ private fun JunaidMubinApp(vm: AppViewModel = viewModel()) {
                                         routineCompleted = completedRoutineIds.size,
                                         routineTotal = routineTasks.size,
                                         isMuted = isMuted,
+                                        isDarkMode = isDarkMode,
+                                        selectedTheme = colorTheme,
+                                        onToggleDarkMode = { vm.toggleDarkMode() },
+                                        onSelectTheme = { vm.selectColorTheme(it) },
                                         onToggleMute = { vm.toggleMute() },
                                         onOpenParentsDashboard = { pushScreen(AppScreen.ParentsDashboard) },
                                         onSpeak = { vm.voiceManager.speakBangla(it) }
@@ -411,17 +414,24 @@ private fun KidsBottomBar(
     selectedTab: BottomTab,
     onSelectTab: (BottomTab) -> Unit
 ) {
+    val primary = MaterialTheme.colorScheme.primary
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val secondary = MaterialTheme.colorScheme.secondary
+    val secondaryContainer = MaterialTheme.colorScheme.secondaryContainer
+    val tertiary = MaterialTheme.colorScheme.tertiary
+    val tertiaryContainer = MaterialTheme.colorScheme.tertiaryContainer
+
     NavigationBar(
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 6.dp,
         windowInsets = WindowInsets.navigationBars
     ) {
         val items = listOf(
-            Triple(BottomTab.HOME, Icons.Rounded.Home to Icons.Outlined.Home, CoralRed to CoralRedSoft),
-            Triple(BottomTab.LEARN, Icons.Rounded.AutoStories to Icons.Outlined.AutoStories, SkyBlue to SkyBlueSoft),
-            Triple(BottomTab.QUIZ, Icons.Rounded.Quiz to Icons.Outlined.Quiz, BerryPurple to BerryPurpleSoft),
-            Triple(BottomTab.ISLAMIC, Icons.Rounded.Mosque to Icons.Outlined.Mosque, MintEmerald to MintEmeraldSoft),
-            Triple(BottomTab.PROFILE, Icons.Rounded.Person to Icons.Outlined.Person, SunnyAmber to SunnyAmberSoft)
+            Triple(BottomTab.HOME, Icons.Rounded.Home to Icons.Outlined.Home, primary to primaryContainer),
+            Triple(BottomTab.LEARN, Icons.Rounded.AutoStories to Icons.Outlined.AutoStories, secondary to secondaryContainer),
+            Triple(BottomTab.QUIZ, Icons.Rounded.Quiz to Icons.Outlined.Quiz, primary to primaryContainer),
+            Triple(BottomTab.ISLAMIC, Icons.Rounded.Mosque to Icons.Outlined.Mosque, tertiary to tertiaryContainer),
+            Triple(BottomTab.PROFILE, Icons.Rounded.Person to Icons.Outlined.Person, secondary to secondaryContainer)
         )
 
         items.forEach { (tab, icons, colors) ->
@@ -447,8 +457,8 @@ private fun KidsBottomBar(
                     selectedIconColor = colors.first,
                     selectedTextColor = colors.first,
                     indicatorColor = colors.second,
-                    unselectedIconColor = Color(0xFF6B7280),
-                    unselectedTextColor = Color(0xFF6B7280)
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 modifier = Modifier.testTag("nav_tab_${tab.route}")
             )

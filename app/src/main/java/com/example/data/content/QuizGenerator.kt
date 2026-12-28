@@ -7,19 +7,53 @@ import kotlin.random.Random
 
 object QuizGenerator {
 
-    fun generateQuestions(topic: QuizTopic, count: Int = 6, childAgeYears: Int = 5): List<QuizQuestion> {
+    fun generateQuestions(topic: QuizTopic, count: Int = 10, childAgeYears: Int = 5): List<QuizQuestion> {
+        val seenPrompts = mutableSetOf<String>()
         val list = mutableListOf<QuizQuestion>()
-        repeat(count) {
-            val pickedTopic = if (topic == QuizTopic.MIX) {
-                QuizTopic.entries.filter { it != QuizTopic.MIX }.random()
-            } else topic
-            list.add(buildSingleQuestion(pickedTopic, childAgeYears))
+        var attempts = 0
+        while (list.size < count && attempts < count * 8) {
+            attempts++
+            val candidate = generateSingleQuestion(topic, childAgeYears)
+            if (seenPrompts.add(candidate.promptBn + candidate.visualBig)) {
+                list.add(candidate)
+            }
         }
         return list
     }
 
-    private fun buildSingleQuestion(topic: QuizTopic, ageYears: Int): QuizQuestion {
-        return when (topic) {
+    /**
+     * Generates a fresh random question for true Unlimited / Endless Quiz play,
+     * pulling from both the 108+ curated bank and dynamic content generators.
+     */
+    fun generateSingleQuestion(
+        topic: QuizTopic,
+        childAgeYears: Int = 5,
+        avoidPrompts: Set<String> = emptySet()
+    ): QuizQuestion {
+        repeat(10) {
+            val useCurated = Random.nextFloat() < 0.45f
+            val candidate = if (useCurated) {
+                val filtered = if (topic == QuizTopic.MIX) {
+                    CuratedQuizBank.bank
+                } else {
+                    CuratedQuizBank.bank.filter { it.topic == topic }
+                }
+                if (filtered.isNotEmpty()) filtered.random() else buildDynamicQuestion(topic, childAgeYears)
+            } else {
+                buildDynamicQuestion(topic, childAgeYears)
+            }
+            if (!avoidPrompts.contains(candidate.promptBn + candidate.visualBig)) {
+                return candidate
+            }
+        }
+        return buildDynamicQuestion(topic, childAgeYears)
+    }
+
+    private fun buildDynamicQuestion(topic: QuizTopic, ageYears: Int): QuizQuestion {
+        val resolved = if (topic == QuizTopic.MIX) {
+            QuizTopic.entries.filter { it != QuizTopic.MIX }.random()
+        } else topic
+        return when (resolved) {
             QuizTopic.BANGLA -> buildBanglaQuestion()
             QuizTopic.ENGLISH -> buildEnglishQuestion()
             QuizTopic.MATH -> buildMathQuestion(ageYears)
@@ -38,12 +72,11 @@ object QuizGenerator {
             .shuffled()
             .take(3)
         val options = (distractors + correct).shuffled()
-        val correctIndex = options.indexOfFirst { it.id == correct.id }
         return QuizQuestion(
             promptBn = "‘${correct.word}’ কোন বর্ণ দিয়ে শুরু হয়?",
             visualBig = correct.emoji,
             options = options.map { it.letter },
-            correctIndex = correctIndex,
+            correctIndex = options.indexOfFirst { it.id == correct.id },
             speechText = "${correct.word} কোন বর্ণ দিয়ে শুরু হয়?",
             topic = QuizTopic.BANGLA
         )
@@ -56,12 +89,11 @@ object QuizGenerator {
             .shuffled()
             .take(3)
         val options = (distractors + correct).shuffled()
-        val correctIndex = options.indexOfFirst { it.id == correct.id }
         return QuizQuestion(
             promptBn = "${correct.upper} দিয়ে কোন শব্দ হয়?",
             visualBig = correct.upper,
             options = options.map { "${it.emoji} ${it.word}" },
-            correctIndex = correctIndex,
+            correctIndex = options.indexOfFirst { it.id == correct.id },
             speechText = "${correct.upper} for what?",
             topic = QuizTopic.ENGLISH
         )
@@ -70,13 +102,13 @@ object QuizGenerator {
     private fun buildMathQuestion(ageYears: Int): QuizQuestion {
         val isCounting = Random.nextBoolean()
         if (isCounting) {
-            val maxCount = if (ageYears <= 5) 7 else 10
+            val maxCount = if (ageYears <= 5) 7 else 12
             val count = Random.nextInt(1, maxCount + 1)
-            val emoji = listOf("🍎", "⭐", "🎈", "🐟", "🌸", "🍊", "🦋").random()
+            val emoji = listOf("🍎", "⭐", "🎈", "🐟", "🌸", "🍊", "🦋", "🍓").random()
             val visuals = List(count) { emoji }.joinToString(" ")
             val wrongs = mutableSetOf<Int>()
             while (wrongs.size < 3) {
-                val cand = (count + Random.nextInt(-3, 4)).coerceIn(1, 12)
+                val cand = (count + Random.nextInt(-3, 4)).coerceIn(1, 14)
                 if (cand != count) wrongs.add(cand)
             }
             val options = (wrongs + count).shuffled()
@@ -89,9 +121,9 @@ object QuizGenerator {
                 topic = QuizTopic.MATH
             )
         } else {
-            val maxNum = if (ageYears <= 5) 5 else 9
+            val maxNum = if (ageYears <= 5) 6 else 12
             val a = Random.nextInt(1, maxNum + 1)
-            val b = Random.nextInt(1, maxNum.coerceAtMost(6) + 1)
+            val b = Random.nextInt(1, maxNum.coerceAtMost(7) + 1)
             val isAdd = ageYears < 6 || Random.nextBoolean()
             val x = if (isAdd) a else maxOf(a, b)
             val y = if (isAdd) b else minOf(a, b)
@@ -99,7 +131,7 @@ object QuizGenerator {
             val sign = if (isAdd) "+" else "−"
             val wrongs = mutableSetOf<Int>()
             while (wrongs.size < 3) {
-                val cand = (answer + Random.nextInt(-3, 4)).coerceIn(0, 18)
+                val cand = (answer + Random.nextInt(-3, 4)).coerceIn(0, 20)
                 if (cand != answer) wrongs.add(cand)
             }
             val options = (wrongs + answer).shuffled()
@@ -121,12 +153,11 @@ object QuizGenerator {
             .shuffled()
             .take(3)
         val options = (distractors + correct).shuffled()
-        val correctIndex = options.indexOfFirst { it.id == correct.id }
         return QuizQuestion(
             promptBn = "এই আরবি হরফটির নাম কী?",
             visualBig = correct.letter,
             options = options.map { it.nameBn },
-            correctIndex = correctIndex,
+            correctIndex = options.indexOfFirst { it.id == correct.id },
             speechText = "এই আরবি হরফটির নাম কী?",
             topic = QuizTopic.ARABIC,
             isArabicVisual = true
@@ -140,12 +171,11 @@ object QuizGenerator {
             .shuffled()
             .take(3)
         val options = (distractors + correct).shuffled()
-        val correctIndex = options.indexOfFirst { it.id == correct.id }
         return QuizQuestion(
             promptBn = "ছবিটির নাম কী? (বাংলা + ইংরেজি)",
             visualBig = correct.emoji,
             options = options.map { "${it.nameBn} (${it.nameEn})" },
-            correctIndex = correctIndex,
+            correctIndex = options.indexOfFirst { it.id == correct.id },
             speechText = "এই ছবিটির নাম কী?",
             topic = QuizTopic.PICTURE
         )
@@ -159,13 +189,12 @@ object QuizGenerator {
             .take(3)
         val askEnToBn = Random.nextBoolean()
         val options = (distractors + correct).shuffled()
-        val correctIndex = options.indexOfFirst { it.id == correct.id }
         return if (askEnToBn) {
             QuizQuestion(
                 promptBn = "‘${correct.wordEn}’ এর বাংলা অর্থ কী?",
                 visualBig = "${correct.emoji} ${correct.wordEn}",
                 options = options.map { it.wordBn },
-                correctIndex = correctIndex,
+                correctIndex = options.indexOfFirst { it.id == correct.id },
                 speechText = "${correct.wordEn} এর বাংলা অর্থ কী?",
                 topic = QuizTopic.MEANING
             )
@@ -174,7 +203,7 @@ object QuizGenerator {
                 promptBn = "‘${correct.wordBn}’ এর ইংরেজি কী?",
                 visualBig = "${correct.emoji} ${correct.wordBn}",
                 options = options.map { it.wordEn },
-                correctIndex = correctIndex,
+                correctIndex = options.indexOfFirst { it.id == correct.id },
                 speechText = "${correct.wordBn} এর ইংরেজি কী?",
                 topic = QuizTopic.MEANING
             )

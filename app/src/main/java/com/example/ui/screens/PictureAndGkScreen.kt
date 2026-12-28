@@ -45,6 +45,7 @@ import com.example.ui.components.KidsTopBar
 import com.example.ui.theme.BalooDa2FontFamily
 import com.example.ui.theme.BubblegumPink
 import com.example.ui.theme.FredokaFontFamily
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldSoft
 import com.example.ui.theme.TealSplash
@@ -121,6 +122,7 @@ fun PictureToNameScreen(
             }
         }
 
+        val extras = LocalKidsThemeExtras.current
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -130,15 +132,17 @@ fun PictureToNameScreen(
         ) {
             items(filtered, key = { it.id }) { card ->
                 val done = learnedKeys.contains("picture:${card.id}")
+                val cardBg = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else Color(card.colorHex)
+                val nameAccent = if (extras.isDark) MaterialTheme.colorScheme.primary else BubblegumPink
                 BounceSurface(
                     onClick = {
                         onSpeakBn("${card.nameBn}। ইংরেজিতে ${card.nameEn}")
                         onMarkLearned("picture", card.id, "ছবি: ${card.nameBn}")
                     },
-                    color = Color(card.colorHex),
+                    color = cardBg,
                     border = BorderStroke(
                         width = if (done) 2.5.dp else 1.5.dp,
-                        color = if (done) MintEmerald else BubblegumPink.copy(alpha = 0.25f)
+                        color = if (done) MintEmerald else nameAccent.copy(alpha = 0.25f)
                     ),
                     shape = RoundedCornerShape(26.dp),
                     shadowElevation = 3.dp
@@ -152,7 +156,7 @@ fun PictureToNameScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 2.dp,
                             modifier = Modifier.size(84.dp)
                         ) {
@@ -173,7 +177,7 @@ fun PictureToNameScreen(
                             fontFamily = FredokaFontFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 17.sp,
-                            color = BubblegumPink,
+                            color = nameAccent,
                             textAlign = TextAlign.Center
                         )
                         if (done) {
@@ -250,6 +254,7 @@ fun GeneralKnowledgeScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        val extras = LocalKidsThemeExtras.current
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -262,7 +267,7 @@ fun GeneralKnowledgeScreen(
                         onSpeakBn("${gk.titleBn}। ${gk.factBn}")
                         onMarkLearned("gk", gk.id, "সাধারণ জ্ঞান: ${gk.titleBn}")
                     },
-                    color = if (done) MintEmeraldSoft else Color.White,
+                    color = if (done) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface,
                     border = BorderStroke(2.dp, if (done) MintEmerald else TealSplash.copy(alpha = 0.35f)),
                     shape = RoundedCornerShape(24.dp),
                     shadowElevation = 3.dp
@@ -276,7 +281,7 @@ fun GeneralKnowledgeScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color(0xFFCCFBF1),
+                            color = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFCCFBF1),
                             modifier = Modifier.size(64.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {

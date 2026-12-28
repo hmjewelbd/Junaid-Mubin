@@ -123,7 +123,7 @@ fun MathWorldScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(Brush.verticalGradient(listOf(Color.White, SunnyAmberSoft)))
+                                    .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.secondaryContainer)))
                                     .padding(18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -189,7 +189,7 @@ fun MathWorldScreen(
                                         selectedNumber = idx
                                         onSpeakBn(num.wordBn)
                                     },
-                                    color = if (selected) SunnyAmber else Color.White,
+                                    color = if (selected) SunnyAmber else MaterialTheme.colorScheme.surface,
                                     contentColor = if (selected) Color.White else SunnyAmberDeep,
                                     border = BorderStroke(1.5.dp, SunnyAmber.copy(alpha = 0.5f)),
                                     shape = RoundedCornerShape(16.dp),
@@ -227,7 +227,7 @@ fun MathWorldScreen(
                                 onSpeakBn("${sc.nameBn}, ইংরেজিতে ${sc.nameEn}")
                                 onSpeakEn(sc.nameEn)
                             },
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(2.dp, sc.color.copy(alpha = 0.45f)),
                             shape = RoundedCornerShape(22.dp)
                         ) {
@@ -314,7 +314,7 @@ private fun MiniMathGameView(
     ) {
         Surface(
             shape = RoundedCornerShape(30.dp),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(3.dp, SunnyAmber),
             shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
@@ -361,7 +361,7 @@ private fun MiniMathGameView(
                         val bg = when {
                             isPicked && isRight -> MintEmerald
                             isPicked && !isRight -> CoralRed
-                            else -> Color.White
+                            else -> MaterialTheme.colorScheme.surface
                         }
                         val fg = if (isPicked) Color.White else SunnyAmberDeep
                         BounceSurface(

@@ -26,6 +26,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,7 +49,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.age.AgeRoutineEngine
+import com.example.data.content.CuratedQuizBank
 import com.example.data.content.QuizGenerator
+import com.example.data.model.QuizQuestion
 import com.example.data.model.QuizTopic
 import com.example.ui.components.BounceSurface
 import com.example.ui.components.KidsTopBar
@@ -60,6 +65,7 @@ import com.example.ui.theme.BubblegumPinkSoft
 import com.example.ui.theme.CoralRed
 import com.example.ui.theme.CoralRedDeep
 import com.example.ui.theme.CoralRedSoft
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.MintEmeraldSoft
@@ -79,6 +85,7 @@ fun QuizHubScreen(
     onToggleMute: () -> Unit,
     onSelectTopic: (QuizTopic) -> Unit
 ) {
+    val extras = LocalKidsThemeExtras.current
     val palette = listOf(
         BerryPurpleSoft to BerryPurple,
         CoralRedSoft to CoralRedDeep,
@@ -93,18 +100,35 @@ fun QuizHubScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "রঙিন কুইজ জোন",
-            subtitleEn = "Play Cute Quizzes & Win Stars!",
+            subtitleEn = "${CuratedQuizBank.totalCuratedCount}+ Curated & Unlimited Quizzes",
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = BerryPurple
+            accentColor = MaterialTheme.colorScheme.primary
         )
+
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            Text(
+                text = "🎉 ${AgeRoutineEngine.toBanglaDigits(CuratedQuizBank.totalCuratedCount)}+ ইউনিক কুইজ ও ∞ আনলিমিটেড মোড! (অফলাইনেও চলে)",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            )
+        }
 
         Text(
             text = "কোন বিষয়ের কুইজ খেলতে চাও, জুনাইদ? 🎯",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
         )
 
         LazyVerticalGrid(
@@ -116,10 +140,12 @@ fun QuizHubScreen(
         ) {
             items(QuizTopic.entries.toList()) { topic ->
                 val (bg, accent) = palette[topic.ordinal % palette.size]
+                val cardBg = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else bg
+                val cardAccent = if (extras.isDark) MaterialTheme.colorScheme.primary else accent
                 BounceSurface(
                     onClick = { onSelectTopic(topic) },
-                    color = bg,
-                    border = BorderStroke(2.5.dp, accent.copy(alpha = 0.35f)),
+                    color = cardBg,
+                    border = BorderStroke(2.5.dp, cardAccent.copy(alpha = 0.35f)),
                     shape = RoundedCornerShape(28.dp),
                     shadowElevation = 4.dp,
                     testTag = "quiz_topic_${topic.id}",
@@ -134,12 +160,12 @@ fun QuizHubScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 3.dp,
                             modifier = Modifier.size(64.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(text = topic.emoji, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = accent)
+                                Text(text = topic.emoji, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = cardAccent)
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -148,14 +174,14 @@ fun QuizHubScreen(
                             fontFamily = BalooDa2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
-                            color = accent,
+                            color = cardAccent,
                             textAlign = TextAlign.Center,
                             maxLines = 2
                         )
                         Text(
                             text = topic.labelEn,
                             style = MaterialTheme.typography.labelSmall,
-                            color = accent.copy(alpha = 0.8f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -177,27 +203,75 @@ fun QuizPlayScreen(
     onQuizFinished: (QuizTopic, Int, Int) -> Unit,
     onBack: () -> Unit
 ) {
+    var endlessMode by remember { mutableStateOf(false) }
     var sessionSeed by remember { mutableIntStateOf(0) }
-    val questions = remember(topic, sessionSeed, childAgeYears) {
-        QuizGenerator.generateQuestions(topic, count = 6, childAgeYears = childAgeYears)
+    val seenPrompts = remember(topic, sessionSeed, endlessMode) { mutableStateListOf<String>() }
+
+    val fixedQuestions = remember(topic, sessionSeed, childAgeYears) {
+        QuizGenerator.generateQuestions(topic, count = 10, childAgeYears = childAgeYears)
     }
-    var currentIndex by remember(topic, sessionSeed) { mutableIntStateOf(0) }
-    var score by remember(topic, sessionSeed) { mutableIntStateOf(0) }
-    var pickedOption by remember(currentIndex, sessionSeed) { mutableStateOf<Int?>(null) }
-    var finished by remember(topic, sessionSeed) { mutableStateOf(false) }
+    var endlessCurrent by remember(topic, sessionSeed, endlessMode) {
+        mutableStateOf(
+            QuizGenerator.generateSingleQuestion(topic, childAgeYears).also {
+                seenPrompts.add(it.promptBn + it.visualBig)
+            }
+        )
+    }
+
+    var currentIndex by remember(topic, sessionSeed, endlessMode) { mutableIntStateOf(0) }
+    var answeredCount by remember(topic, sessionSeed, endlessMode) { mutableIntStateOf(0) }
+    var score by remember(topic, sessionSeed, endlessMode) { mutableIntStateOf(0) }
+    var pickedOption by remember(currentIndex, sessionSeed, endlessMode) { mutableStateOf<Int?>(null) }
+    var finished by remember(topic, sessionSeed, endlessMode) { mutableStateOf(false) }
+
+    val activeQuestion: QuizQuestion = if (endlessMode) endlessCurrent else fixedQuestions[currentIndex]
+    val accent = MaterialTheme.colorScheme.primary
 
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = topic.labelBn,
-            subtitleEn = topic.labelEn,
+            subtitleEn = if (endlessMode) "∞ আনলিমিটেড কুইজ মোড" else "১০টি প্রশ্নের রাউন্ড",
             onBack = onBack,
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = BerryPurple
+            accentColor = accent
         )
 
+        if (!finished) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                FilterChip(
+                    selected = !endlessMode,
+                    onClick = { endlessMode = false },
+                    label = { Text("১০টি প্রশ্ন", fontWeight = FontWeight.Bold) },
+                    modifier = Modifier.height(48.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = accent,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                )
+                FilterChip(
+                    selected = endlessMode,
+                    onClick = { endlessMode = true },
+                    label = { Text("∞ আনলিমিটেড কুইজ", fontWeight = FontWeight.Bold) },
+                    modifier = Modifier
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = accent,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                )
+            }
+        }
+
         if (finished) {
+            val totalPlayed = if (endlessMode) answeredCount.coerceAtLeast(1) else fixedQuestions.size
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -214,38 +288,40 @@ fun QuizPlayScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(SunnyAmberSoft, Color.White)))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.surface)
+                                )
+                            )
                             .padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        Text(text = if (score >= totalPlayed / 2) "🏆🎉" else "🌟👏", fontSize = 62.sp)
                         Text(
-                            text = if (score >= 4) "🏆🎉" else "🌟👏",
-                            fontSize = 62.sp
-                        )
-                        Text(
-                            text = if (score == questions.size) "ওয়াও! সুপার চ্যাম্পিয়ন!" else "দারুণ খেলেছো জুনাইদ!",
+                            text = if (score == totalPlayed) "ওয়াও! সুপার চ্যাম্পিয়ন!" else "দারুণ খেলেছো জুনাইদ!",
                             fontFamily = BalooDa2FontFamily,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 28.sp,
-                            color = CoralRedDeep,
+                            color = accent,
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "তোমার স্কোর: ${AgeRoutineEngine.toBanglaDigits(score)} / ${AgeRoutineEngine.toBanglaDigits(questions.size)}",
+                            text = "তোমার স্কোর: ${AgeRoutineEngine.toBanglaDigits(score)} / ${AgeRoutineEngine.toBanglaDigits(totalPlayed)}",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = MintEmeraldDeep
+                            color = MaterialTheme.colorScheme.tertiary
                         )
                         Text(
                             text = "তুমি অনেক সুন্দর করে চেষ্টা করেছো! ⭐",
                             style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         BounceSurface(
                             onClick = { sessionSeed++ },
-                            color = CoralRed,
-                            contentColor = Color.White,
+                            color = accent,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
                             shape = RoundedCornerShape(50.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -258,8 +334,8 @@ fun QuizPlayScreen(
                         }
                         BounceSurface(
                             onClick = onBack,
-                            color = SkyBlueSoft,
-                            contentColor = SkyBlueDeep,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             shape = RoundedCornerShape(50.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -273,7 +349,6 @@ fun QuizPlayScreen(
                 }
             }
         } else {
-            val q = questions[currentIndex]
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -288,29 +363,35 @@ fun QuizPlayScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "প্রশ্ন ${AgeRoutineEngine.toBanglaDigits(currentIndex + 1)} / ${AgeRoutineEngine.toBanglaDigits(questions.size)}",
+                        text = if (endlessMode) {
+                            "প্রশ্ন #${AgeRoutineEngine.toBanglaDigits(currentIndex + 1)} (∞)"
+                        } else {
+                            "প্রশ্ন ${AgeRoutineEngine.toBanglaDigits(currentIndex + 1)} / ${AgeRoutineEngine.toBanglaDigits(fixedQuestions.size)}"
+                        },
                         style = MaterialTheme.typography.titleMedium,
-                        color = BerryPurple
+                        color = accent
                     )
                     Text(
                         text = "স্কোর: ${AgeRoutineEngine.toBanglaDigits(score)} ⭐",
                         style = MaterialTheme.typography.titleMedium,
-                        color = SunnyAmberDeep
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
 
-                LinearProgressIndicator(
-                    progress = { (currentIndex + 1).toFloat() / questions.size.toFloat() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(10.dp)),
-                    color = BerryPurple,
-                    trackColor = BerryPurpleSoft
-                )
+                if (!endlessMode) {
+                    LinearProgressIndicator(
+                        progress = { (currentIndex + 1).toFloat() / fixedQuestions.size.toFloat() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(10.dp)),
+                        color = accent,
+                        trackColor = MaterialTheme.colorScheme.primaryContainer
+                    )
+                }
 
                 AnimatedContent(
-                    targetState = q,
+                    targetState = activeQuestion,
                     transitionSpec = {
                         (fadeIn(tween(240)) + scaleIn(initialScale = 0.92f)) togetherWith fadeOut(tween(180))
                     },
@@ -319,13 +400,17 @@ fun QuizPlayScreen(
                     Surface(
                         shape = RoundedCornerShape(30.dp),
                         shadowElevation = 5.dp,
-                        border = BorderStroke(3.dp, BerryPurple.copy(alpha = 0.35f)),
+                        border = BorderStroke(3.dp, accent.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Brush.verticalGradient(listOf(Color.White, BerryPurpleSoft)))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primaryContainer)
+                                    )
+                                )
                                 .padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -337,7 +422,7 @@ fun QuizPlayScreen(
                                 lineHeight = if (question.visualBig.length > 10) 38.sp else 66.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 textAlign = TextAlign.Center,
-                                color = BerryPurple
+                                color = accent
                             )
                             Text(
                                 text = question.promptBn,
@@ -348,21 +433,21 @@ fun QuizPlayScreen(
                             SpeakPillButton(
                                 onClick = { onSpeakBn(question.speechText) },
                                 labelBn = "প্রশ্ন শুনুন",
-                                containerColor = BerryPurple
+                                containerColor = accent
                             )
                         }
                     }
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    q.options.forEachIndexed { idx, opt ->
+                    activeQuestion.options.forEachIndexed { idx, opt ->
                         val isAnswered = pickedOption != null
                         val isPicked = pickedOption == idx
-                        val isCorrect = idx == q.correctIndex
+                        val isCorrect = idx == activeQuestion.correctIndex
                         val bg = when {
                             isAnswered && isCorrect -> MintEmerald
                             isPicked && !isCorrect -> CoralRed
-                            else -> Color.White
+                            else -> MaterialTheme.colorScheme.surface
                         }
                         val fg = when {
                             isAnswered && (isCorrect || isPicked) -> Color.White
@@ -372,7 +457,8 @@ fun QuizPlayScreen(
                             onClick = {
                                 if (!isAnswered) {
                                     pickedOption = idx
-                                    if (idx == q.correctIndex) {
+                                    answeredCount++
+                                    if (idx == activeQuestion.correctIndex) {
                                         score++
                                         onSpeakBn("সাবাশ! একদম ঠিক হয়েছে!")
                                     } else {
@@ -388,7 +474,7 @@ fun QuizPlayScreen(
                                 color = when {
                                     isAnswered && isCorrect -> MintEmeraldDeep
                                     isPicked && !isCorrect -> CoralRedDeep
-                                    else -> BerryPurple.copy(alpha = 0.35f)
+                                    else -> accent.copy(alpha = 0.35f)
                                 }
                             ),
                             shape = RoundedCornerShape(22.dp),
@@ -417,14 +503,26 @@ fun QuizPlayScreen(
                 if (pickedOption != null) {
                     BounceSurface(
                         onClick = {
-                            if (currentIndex < questions.lastIndex) {
+                            if (endlessMode) {
+                                if (seenPrompts.size > 120) seenPrompts.clear()
+                                val nextQ = QuizGenerator.generateSingleQuestion(
+                                    topic = topic,
+                                    childAgeYears = childAgeYears,
+                                    avoidPrompts = seenPrompts.toSet()
+                                )
+                                seenPrompts.add(nextQ.promptBn + nextQ.visualBig)
+                                endlessCurrent = nextQ
                                 currentIndex++
                             } else {
-                                finished = true
-                                onQuizFinished(topic, score, questions.size)
+                                if (currentIndex < fixedQuestions.lastIndex) {
+                                    currentIndex++
+                                } else {
+                                    finished = true
+                                    onQuizFinished(topic, score, fixedQuestions.size)
+                                }
                             }
                         },
-                        color = if (pickedOption == q.correctIndex) MintEmeraldDeep else SkyBlue,
+                        color = if (pickedOption == activeQuestion.correctIndex) MintEmeraldDeep else accent,
                         contentColor = Color.White,
                         shape = RoundedCornerShape(50.dp),
                         modifier = Modifier
@@ -434,8 +532,35 @@ fun QuizPlayScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
-                                text = if (currentIndex < questions.lastIndex) "পরের প্রশ্ন! →" else "ফলাফল দেখো! 🏆",
+                                text = when {
+                                    endlessMode -> "পরের নতুন প্রশ্ন! ∞"
+                                    currentIndex < fixedQuestions.lastIndex -> "পরের প্রশ্ন! →"
+                                    else -> "ফলাফল দেখো! 🏆"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                if (endlessMode && answeredCount > 0) {
+                    BounceSurface(
+                        onClick = {
+                            finished = true
+                            onQuizFinished(topic, score, answeredCount)
+                        },
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        shape = RoundedCornerShape(50.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "শেষ করে তারা জমা নাও ⭐ (${AgeRoutineEngine.toBanglaDigits(answeredCount)}টি খেলা হয়েছে)",
+                                style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
                             )
                         }

@@ -61,6 +61,7 @@ import com.example.ui.theme.BubblegumPinkSoft
 import com.example.ui.theme.CoralRed
 import com.example.ui.theme.CoralRedDeep
 import com.example.ui.theme.CoralRedSoft
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.MintEmeraldSoft
@@ -81,10 +82,12 @@ fun HomeScreen(
     totalStars: Int,
     isMuted: Boolean,
     onToggleMute: () -> Unit,
+    onToggleDarkMode: () -> Unit,
     onSpeak: (String) -> Unit,
     onToggleRoutineTask: (DailyRoutineTask) -> Unit,
     onNavigate: (AppScreen) -> Unit
 ) {
+    val extras = LocalKidsThemeExtras.current
     val spotlight = remember(ageInfo.dateKey, ageInfo.years) {
         AgeRoutineEngine.getTodaySpotlightTitle(ageInfo)
     }
@@ -96,11 +99,12 @@ fun HomeScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         KidsTopBar(
             titleBn = "জুনাইদ মুবিন",
-            subtitleEn = "Junaid Mubin • Kids World",
+            subtitleEn = "Junaid Mubin • ${extras.colorTheme.labelBn}",
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = CoralRed
+            onToggleDarkMode = onToggleDarkMode,
+            accentColor = MaterialTheme.colorScheme.primary
         )
 
         LazyColumn(
@@ -294,8 +298,8 @@ fun HomeScreen(
             item {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color.White,
-                    border = BorderStroke(2.dp, SunnyAmber.copy(alpha = 0.55f)),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
                     shadowElevation = 3.dp
                 ) {
                     Column(
@@ -318,17 +322,17 @@ fun HomeScreen(
                                 Text(
                                     text = ageInfo.dailyTipBn,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = SunnyAmberDeep
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             Surface(
                                 shape = RoundedCornerShape(50.dp),
-                                color = MintEmeraldSoft
+                                color = MaterialTheme.colorScheme.tertiaryContainer
                             ) {
                                 Text(
                                     text = "${AgeRoutineEngine.toBanglaDigits(completedRoutineIds.size)}/${AgeRoutineEngine.toBanglaDigits(routineTasks.size)}",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MintEmeraldDeep,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                 )
                             }
@@ -339,8 +343,8 @@ fun HomeScreen(
                                 .fillMaxWidth()
                                 .height(10.dp)
                                 .clip(RoundedCornerShape(10.dp)),
-                            color = MintEmerald,
-                            trackColor = MintEmeraldSoft
+                            color = MaterialTheme.colorScheme.tertiary,
+                            trackColor = MaterialTheme.colorScheme.tertiaryContainer
                         )
                     }
                 }
@@ -368,6 +372,7 @@ private fun HeroJunaidCard(
     ageInfo: AgeInfo,
     onSpeakGreeting: () -> Unit
 ) {
+    val extras = LocalKidsThemeExtras.current
     Surface(
         shape = RoundedCornerShape(30.dp),
         shadowElevation = 6.dp,
@@ -378,7 +383,11 @@ private fun HeroJunaidCard(
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFFFF4D57), Color(0xFFFF8C42), Color(0xFFFFB703))
+                        colors = listOf(
+                            extras.heroGradientStart,
+                            extras.heroGradientMid,
+                            extras.heroGradientEnd
+                        )
                     )
                 )
                 .padding(18.dp)
@@ -459,9 +468,15 @@ private fun BirthdayWishBanner(
     ageInfo: AgeInfo,
     onSpeak: () -> Unit
 ) {
-    val bgColor = if (ageInfo.isBirthdayToday) Color(0xFFFFE5EC) else SunnyAmberSoft
+    val extras = LocalKidsThemeExtras.current
+    val bgColor = when {
+        extras.isDark && ageInfo.isBirthdayToday -> Color(0xFF4E1D2C)
+        extras.isDark -> MaterialTheme.colorScheme.surfaceVariant
+        ageInfo.isBirthdayToday -> Color(0xFFFFE5EC)
+        else -> SunnyAmberSoft
+    }
     val borderColor = if (ageInfo.isBirthdayToday) CoralRed else SunnyAmber
-    val iconTint = if (ageInfo.isBirthdayToday) CoralRed else SunnyAmberDeep
+    val iconTint = if (ageInfo.isBirthdayToday) CoralRed else if (extras.isDark) SunnyAmber else SunnyAmberDeep
 
     BounceSurface(
         onClick = onSpeak,
@@ -519,11 +534,15 @@ fun QuickSubjectTile(
     modifier: Modifier = Modifier,
     testTag: String? = null
 ) {
+    val extras = LocalKidsThemeExtras.current
+    val cardBg = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else bg
+    val cardAccent = if (extras.isDark) accent.copy(red = (accent.red + 0.3f).coerceAtMost(1f), green = (accent.green + 0.3f).coerceAtMost(1f), blue = (accent.blue + 0.3f).coerceAtMost(1f)) else accent
+
     BounceSurface(
         onClick = onClick,
-        color = bg,
+        color = cardBg,
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(2.dp, accent.copy(alpha = 0.28f)),
+        border = BorderStroke(2.dp, cardAccent.copy(alpha = 0.32f)),
         shadowElevation = 3.dp,
         testTag = testTag,
         modifier = modifier.height(104.dp)
@@ -537,7 +556,7 @@ fun QuickSubjectTile(
         ) {
             Surface(
                 shape = CircleShape,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 2.dp,
                 modifier = Modifier.size(54.dp)
             ) {
@@ -546,7 +565,7 @@ fun QuickSubjectTile(
                         text = emoji,
                         fontSize = 27.sp,
                         fontWeight = FontWeight.Bold,
-                        color = accent
+                        color = cardAccent
                     )
                 }
             }
@@ -557,13 +576,13 @@ fun QuickSubjectTile(
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     lineHeight = 22.sp,
-                    color = accent,
+                    color = cardAccent,
                     maxLines = 2
                 )
                 Text(
                     text = subEn,
                     style = MaterialTheme.typography.labelSmall,
-                    color = accent.copy(alpha = 0.85f),
+                    color = cardAccent.copy(alpha = 0.85f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -579,12 +598,13 @@ fun RoutineTaskRow(
     onToggle: () -> Unit,
     onOpenLinked: () -> Unit
 ) {
+    val extras = LocalKidsThemeExtras.current
     BounceSurface(
         onClick = onToggle,
-        color = if (isDone) MintEmeraldSoft else Color.White,
+        color = if (isDone) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (isDone) 2.dp else 1.5.dp,
-            color = if (isDone) MintEmerald else Color(0xFFF1DEC4)
+            color = if (isDone) MaterialTheme.colorScheme.tertiary else extras.subtleBorder
         ),
         shape = RoundedCornerShape(20.dp),
         shadowElevation = if (isDone) 1.dp else 2.dp

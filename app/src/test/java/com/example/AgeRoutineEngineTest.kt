@@ -1,7 +1,11 @@
 package com.example
 
 import com.example.data.age.AgeRoutineEngine
+import com.example.data.content.CuratedQuizBank
+import com.example.data.content.IslamicContent
+import com.example.data.content.KnowledgeContent
 import com.example.data.content.QuizGenerator
+import com.example.data.local.AppColorTheme
 import com.example.data.model.QuizTopic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,14 +56,36 @@ class AgeRoutineEngineTest {
     }
 
     @Test
-    fun quizGeneratorProducesValidQuestionsForAllTopics() {
+    fun quizGeneratorAndCuratedBankHaveOver100ValidQuestions() {
+        assertTrue(
+            "Expected at least 100 curated quiz questions, got ${CuratedQuizBank.totalCuratedCount}",
+            CuratedQuizBank.totalCuratedCount >= 100
+        )
+        CuratedQuizBank.bank.forEach { q ->
+            assertEquals(4, q.options.size)
+            assertTrue(q.correctIndex in 0..3)
+        }
         QuizTopic.entries.forEach { topic ->
-            val questions = QuizGenerator.generateQuestions(topic, count = 4, childAgeYears = 5)
-            assertEquals(4, questions.size)
+            val questions = QuizGenerator.generateQuestions(topic, count = 10, childAgeYears = 5)
+            assertEquals(10, questions.size)
             questions.forEach { q ->
                 assertEquals(4, q.options.size)
                 assertTrue(q.correctIndex in 0..3)
             }
         }
+    }
+
+    @Test
+    fun expandedPictureDuasAdabAndThemesAreValid() {
+        assertTrue(
+            "Expected 130+ picture cards, got ${KnowledgeContent.pictureCards.size}",
+            KnowledgeContent.pictureCards.size >= 130
+        )
+        val uniquePicIds = KnowledgeContent.pictureCards.map { it.id }.toSet()
+        assertEquals("Duplicate picture IDs found!", KnowledgeContent.pictureCards.size, uniquePicIds.size)
+
+        assertTrue("Expected 24+ duas", IslamicContent.dailyDuas.size >= 24)
+        assertTrue("Expected 24+ adab items", IslamicContent.islamicAdabList.size >= 24)
+        assertTrue("Expected 5 color themes", AppColorTheme.entries.size >= 5)
     }
 }

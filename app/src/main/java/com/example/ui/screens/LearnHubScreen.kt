@@ -43,6 +43,7 @@ import com.example.ui.theme.BubblegumPinkSoft
 import com.example.ui.theme.CoralRed
 import com.example.ui.theme.CoralRedDeep
 import com.example.ui.theme.CoralRedSoft
+import com.example.ui.theme.LocalKidsThemeExtras
 import com.example.ui.theme.MintEmerald
 import com.example.ui.theme.MintEmeraldDeep
 import com.example.ui.theme.MintEmeraldSoft
@@ -157,9 +158,10 @@ fun LearnHubScreen(
             stars = totalStars,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
-            accentColor = SkyBlue
+            accentColor = MaterialTheme.colorScheme.primary
         )
 
+        val extras = LocalKidsThemeExtras.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
@@ -169,10 +171,12 @@ fun LearnHubScreen(
                 val progress = if (world.totalCount > 0) {
                     (world.learnedCount.toFloat() / world.totalCount.toFloat()).coerceIn(0f, 1f)
                 } else 0f
+                val cardBg = if (extras.isDark) MaterialTheme.colorScheme.surfaceVariant else world.bg
+                val cardAccent = if (extras.isDark) MaterialTheme.colorScheme.primary else world.accent
                 BounceSurface(
                     onClick = { onNavigate(world.target) },
-                    color = world.bg,
-                    border = BorderStroke(2.dp, world.accent.copy(alpha = 0.25f)),
+                    color = cardBg,
+                    border = BorderStroke(2.dp, cardAccent.copy(alpha = 0.28f)),
                     shape = RoundedCornerShape(26.dp),
                     shadowElevation = 3.dp,
                     testTag = world.tag
@@ -186,7 +190,7 @@ fun LearnHubScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 3.dp,
                             modifier = Modifier.size(64.dp)
                         ) {
@@ -195,7 +199,7 @@ fun LearnHubScreen(
                                     text = world.emoji,
                                     fontSize = 32.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = world.accent
+                                    color = cardAccent
                                 )
                             }
                         }
@@ -213,16 +217,16 @@ fun LearnHubScreen(
                                     fontFamily = BalooDa2FontFamily,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 21.sp,
-                                    color = world.accent
+                                    color = cardAccent
                                 )
                                 Surface(
                                     shape = RoundedCornerShape(50.dp),
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.surface
                                 ) {
                                     Text(
                                         text = "${AgeRoutineEngine.toBanglaDigits(world.learnedCount)}/${AgeRoutineEngine.toBanglaDigits(world.totalCount)}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = world.accent,
+                                        color = cardAccent,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                     )
@@ -240,8 +244,8 @@ fun LearnHubScreen(
                                     .fillMaxWidth()
                                     .height(8.dp)
                                     .clip(RoundedCornerShape(8.dp)),
-                                color = world.accent,
-                                trackColor = Color.White
+                                color = cardAccent,
+                                trackColor = MaterialTheme.colorScheme.surface
                             )
                         }
                     }

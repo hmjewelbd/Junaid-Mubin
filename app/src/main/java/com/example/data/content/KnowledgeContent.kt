@@ -110,10 +110,10 @@ object KnowledgeContent {
         PictureCardItem("pic_sun", "প্রকৃতি (Nature)", "সূর্য", "Sun", "☀️", 0xFFFFF3CC),
         PictureCardItem("pic_moon", "প্রকৃতি (Nature)", "চাঁদ", "Moon", "🌙", 0xFFEDE9FE),
         PictureCardItem("pic_flower", "প্রকৃতি (Nature)", "ফুল", "Flower", "🌸", 0xFFFCE7F3),
-        PictureCardItem("pic_house", "বাড়ি (Home)", "বাড়ি", "House", "🏠", 0xFFFFEDD5),
-        PictureCardItem("pic_book", "বাড়ি (Home)", "বই", "Book", "📚", 0xFFE0F2FE),
-        PictureCardItem("pic_clock", "বাড়ি (Home)", "ঘড়ি", "Clock", "⏰", 0xFFFFE5E7),
-        PictureCardItem("pic_umbrella", "বাড়ি (Home)", "ছাতা", "Umbrella", "☂️", 0xFFEDE9FE),
-        PictureCardItem("pic_ball", "বাড়ি (Home)", "বল", "Ball", "⚽", 0xFFD1FAE5)
-    )
+        PictureCardItem("pic_house", "স্কুল ও বাড়ি (Home)", "বাড়ি", "House", "🏠", 0xFFFFEDD5),
+        PictureCardItem("pic_book", "স্কুল ও বাড়ি (Home)", "বই", "Book", "📚", 0xFFE0F2FE),
+        PictureCardItem("pic_clock", "স্কুল ও বাড়ি (Home)", "ঘড়ি", "Clock", "⏰", 0xFFFFE5E7),
+        PictureCardItem("pic_umbrella", "স্কুল ও বাড়ি (Home)", "ছাতা", "Umbrella", "☂️", 0xFFEDE9FE),
+        PictureCardItem("pic_ball", "স্কুল ও বাড়ি (Home)", "বল", "Ball", "⚽", 0xFFD1FAE5)
+    ) + ExtraPictureCards.items
 }
