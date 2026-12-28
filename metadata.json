@@ -1,0 +1,6 @@
+{
+  "name": "Junaid Mubin",
+  "description": "Colorful bilingual kids learning app for Junaid Mubin with Bengali, English, Math, Arabic, GK, spelling, word meanings, quizzes, duas, Islamic manners, voice guidance, daily age-based routine, and parent progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

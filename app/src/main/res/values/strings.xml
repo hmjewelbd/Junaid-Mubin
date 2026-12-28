@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Junaid Mubin</string>
+    <string name="child_name_bn">জুনাইদ মুবিন</string>
+    <string name="child_name_en">Junaid Mubin</string>
+    <string name="tagline_bn">খেলায় খেলায় শেখার আনন্দের জগৎ!</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_learn">শেখো</string>
+    <string name="nav_quiz">কুইজ</string>
+    <string name="nav_islamic">দোয়া</string>
+    <string name="nav_profile">প্রোফাইল</string>
+    <string name="parents_zone">বাবা-মায়ের জোন</string>
+    <string name="cd_junaid_photo">জুনাইদ মুবিনের ছবি</string>
+    <string name="cd_speak">শুনুন</string>
+    <string name="cd_back">ফিরে যান</string>
+    <string name="cd_sound_on">ভয়েস চালু আছে</string>
+    <string name="cd_sound_off">ভয়েস বন্ধ আছে</string>
+</resources>
